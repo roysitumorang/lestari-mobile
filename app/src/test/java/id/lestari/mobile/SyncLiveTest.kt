@@ -29,10 +29,10 @@ class SyncLiveTest {
     @Test
     fun aCashiersDay() = runBlocking {
         assumeTrue("LESTARI_SERVER isn't set", server.isNotEmpty())
-        val app = AppContainer(ApplicationProvider.getApplicationContext<Context>(), null)
-        val wrong = runCatching { app.authRepository.signIn(server, "kasir@lestari.id", "wrong", null) }.exceptionOrNull()
+        val app = AppContainer(ApplicationProvider.getApplicationContext<Context>(), null, server)
+        val wrong = runCatching { app.authRepository.signIn("kasir@lestari.id", "wrong", null) }.exceptionOrNull()
         assertEquals(401, (wrong as ApiException).status)
-        app.authRepository.signIn(server, "kasir@lestari.id", "kasir12345", null)
+        app.authRepository.signIn("kasir@lestari.id", "kasir12345", null)
         assertEquals("cashier", app.session.account.value?.role)
         assertEquals(0, app.syncRepository.sync())
         assertTrue(app.products.count() > 10)

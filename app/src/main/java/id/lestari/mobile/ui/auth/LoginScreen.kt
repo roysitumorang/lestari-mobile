@@ -59,13 +59,13 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
     private val mutableState = MutableStateFlow(LoginState())
     val state: StateFlow<LoginState> = mutableState.asStateFlow()
 
-    fun signIn(server: String, email: String, password: String, code: String) {
+    fun signIn(email: String, password: String, code: String) {
         if (state.value.isBusy) return
         val needsCode = state.value.needsCode
         mutableState.value = LoginState(isBusy = true, needsCode = needsCode)
         viewModelScope.launch {
             mutableState.value = try {
-                repository.signIn(server, email, password, code.ifBlank { null })
+                repository.signIn(email, password, code.ifBlank { null })
                 LoginState()
             } catch (e: ApiException) {
                 when (e.code) {
@@ -77,8 +77,6 @@ class LoginViewModel(private val repository: AuthRepository) : ViewModel() {
                 LoginState(error = R.string.login_unsent, otherEmail = e.email)
             } catch (_: IOException) {
                 LoginState(needsCode = needsCode, error = R.string.no_connection)
-            } catch (_: IllegalArgumentException) {
-                LoginState(needsCode = needsCode, error = R.string.login_not_lestari) // not an address
             }
         }
     }
@@ -89,20 +87,17 @@ fun LoginRoute() {
     val container = LocalContainer.current
     val viewModel = viewModel(key = "login") { LoginViewModel(container.authRepository) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LoginScreen(state, container.session.server, container.session.email, viewModel::signIn)
+    LoginScreen(state, container.session.email, viewModel::signIn)
 }
 
 @Composable
-fun LoginScreen(state: LoginState, savedServer: String, savedEmail: String, onSignIn: (server: String, email: String, password: String, code: String) -> Unit) {
-    var server by rememberSaveable { mutableStateOf(savedServer) }
+fun LoginScreen(state: LoginState, savedEmail: String, onSignIn: (email: String, password: String, code: String) -> Unit) {
     var email by rememberSaveable { mutableStateOf(savedEmail) }
     var password by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
     var isPasswordShown by rememberSaveable { mutableStateOf(false) }
-    // asked until somebody signed in once
-    var isServerShown by rememberSaveable { mutableStateOf(savedEmail.isEmpty()) }
-    val canSignIn = !state.isBusy && server.isNotBlank() && email.isNotBlank() && password.isNotEmpty()
-    val submit = { if (canSignIn) onSignIn(server, email, password, code) }
+    val canSignIn = !state.isBusy && email.isNotBlank() && password.isNotEmpty()
+    val submit = { if (canSignIn) onSignIn(email, password, code) }
     Surface(Modifier.fillMaxSize()) {
         Column(
             Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -125,14 +120,6 @@ fun LoginScreen(state: LoginState, savedServer: String, savedEmail: String, onSi
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (state.needsCode) ImeAction.Next else ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { submit() }),
                 )
-                if (isServerShown) {
-                    PillField(
-                        server, { server = it }, stringResource(R.string.login_server), supportingText = stringResource(R.string.login_server_help),
-                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
-                    )
-                } else {
-                    TextButton({ isServerShown = true }, Modifier.align(Alignment.End)) { Text(stringResource(R.string.m_server_1_s, server.substringAfter("://").substringBefore('/'))) }
-                }
                 if (state.needsCode) {
                     PillField(
                         code, { code = it }, stringResource(R.string.login_code), supportingText = stringResource(R.string.login_code_help),

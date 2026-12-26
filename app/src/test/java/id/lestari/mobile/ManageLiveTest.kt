@@ -57,13 +57,13 @@ class ManageLiveTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val server = System.getProperty("lestari.server").orEmpty()
-    private val container = AppContainer(ApplicationProvider.getApplicationContext<Application>(), null)
+    private val container = AppContainer(ApplicationProvider.getApplicationContext<Application>(), null, server)
     private lateinit var navigator: Navigator
 
     @Before
     fun signIn() {
         assumeTrue("LESTARI_SERVER is not set", server.isNotEmpty())
-        runBlocking { container.authRepository.signIn(server, "demo@lestari.id", "demo12345", null) }
+        runBlocking { container.authRepository.signIn("demo@lestari.id", "demo12345", null) }
     }
 
     private fun start() = compose.setContent { LestariTheme(false) { navigator = rememberNavigator(); LestariContent(container, navigator) } }

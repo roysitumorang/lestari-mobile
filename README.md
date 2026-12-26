@@ -52,16 +52,26 @@ printers disagree on every character outside ASCII.
 ## Build and run
 
 ```bash
+cp config.properties.sample config.properties   # set API_BASE_URL to your backend
 ./gradlew installDebug        # on a connected device or running emulator
 ./gradlew assembleRelease     # app/build/outputs/apk/release/
 ```
 
+`config.properties` (git-ignored) holds the address of the backend, which is built into the app:
+
+```properties
+API_BASE_URL=https://lestari.example.com/api/v1
+```
+
+People only type their email and password; **Settings** shows the address. After a change, build and install again. Send all records
+with **Sync** before installing an app with another server.
+
+- A release build stops without an `https://` address.
+- A debug build without the file uses `http://10.0.2.2:8080/api/v1`: the computer that runs the emulator. Plain HTTP only works for
+  `10.0.2.2`, `localhost` and `127.0.0.1` (`res/xml/network_security_config.xml`).
+
 For a signed release APK, create `key.properties` (git-ignored) with `storeFile`, `storePassword`, `keyAlias` and
 `keyPassword`.
-
-On the sign-in screen, enter your server, such as `toko.example.com` (HTTPS, `/api/v1` is added). For a backend on the computer
-that runs the emulator it is `http://10.0.2.2:8080/api/v1`, the default. Plain HTTP only works for `10.0.2.2`, `localhost` and
-`127.0.0.1` (`res/xml/network_security_config.xml`).
 
 Demo accounts after `lestari seed`: `kasir@lestari.id` / `kasir12345` and `demo@lestari.id` / `demo12345` (owner).
 

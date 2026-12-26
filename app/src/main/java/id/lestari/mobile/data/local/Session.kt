@@ -7,18 +7,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Who is signed in, and at which server. Kept in the app's private storage, which is not backed up. */
-class Session(context: Context) {
+/** Who is signed in. Kept in the app's private storage, which is not backed up. */
+class Session(context: Context, /** The API's address, such as `https://lestari.example.com/api/v1`. */ val server: String) {
 
     private val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)
     private val mutableAccount = MutableStateFlow(readAccount())
 
     /** Null when nobody is signed in. */
     val account: StateFlow<Account?> = mutableAccount.asStateFlow()
-
-    var server: String
-        get() = prefs.getString("server", null) ?: DEFAULT_SERVER
-        set(value) = prefs.edit { putString("server", value) }
 
     /** The last one, for the sign-in form. */
     val email: String get() = prefs.getString("email", null).orEmpty()
@@ -63,10 +59,5 @@ class Session(context: Context) {
         if (prefs.getString("refresh_token", null) == null) return null
         fun text(key: String) = prefs.getString(key, null).orEmpty()
         return Account(text("user_id"), text("name"), text("email"), text("role"), text("store_name"), text("branch_id"), text("branch_name"))
-    }
-
-    companion object {
-        /** The computer that runs the Android emulator. */
-        const val DEFAULT_SERVER = "http://10.0.2.2:8080/api/v1"
     }
 }
