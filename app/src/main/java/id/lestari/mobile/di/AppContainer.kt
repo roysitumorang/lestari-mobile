@@ -1,6 +1,7 @@
 package id.lestari.mobile.di
 
 import android.content.Context
+import id.lestari.mobile.BuildConfig
 import id.lestari.mobile.LestariApp
 import id.lestari.mobile.data.local.Database
 import id.lestari.mobile.data.local.MetaStore
@@ -16,9 +17,9 @@ import id.lestari.mobile.data.repository.AuthRepository
 import id.lestari.mobile.data.repository.SyncRepository
 
 /** Composition root (manual dependency injection): the app's singletons, created once in [LestariApp]. */
-class AppContainer(context: Context, databaseName: String? = "lestari.db") {
+class AppContainer(context: Context, databaseName: String? = "lestari.db", server: String = BuildConfig.API_BASE_URL) {
     val database = Database(context, databaseName)
-    val session = Session(context)
+    val session = Session(context, server)
     val meta = MetaStore(database)
     val products = ProductStore(database)
     val sales = SaleStore(database, meta)

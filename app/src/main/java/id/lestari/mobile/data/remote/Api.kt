@@ -27,11 +27,11 @@ class SessionExpiredException : IOException()
  */
 class Api(private val session: Session, private val language: () -> String) {
 
-    fun login(server: String, email: String, password: String, otp: String?): JSONObject {
+    fun login(email: String, password: String, otp: String?): JSONObject {
         val body = jsonOf(
             "email" to email, "password" to Base64.getEncoder().encodeToString(password.toByteArray()), "remember_me" to true, "otp" to otp.orEmpty(),
         )
-        return send(server, "POST", "/auth/login", body, null)
+        return send(session.server, "POST", "/auth/login", body, null)
     }
 
     fun logout() {

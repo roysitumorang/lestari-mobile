@@ -48,7 +48,6 @@
     <string name="login_not_lestari">There is no Lestari server at this address.</string>
     <string name="login_password">Password</string>
     <string name="login_server">Server</string>
-    <string name="login_server_help">For example toko.example.com</string>
     <string name="login_unsent">This phone still has unsent records of %1$s. Sign in with that account and sync first.</string>
     <string name="more">More</string>
     <string name="next_day">Next day</string>
