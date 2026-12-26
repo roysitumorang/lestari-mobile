@@ -5,10 +5,12 @@ import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -81,14 +83,22 @@ class ScreensTest {
 
     private fun tap(text: String) = see(text).performClick()
 
+    /** The side menu is there while it is closed, out of sight. */
+    private val isDisplayed = SemanticsMatcher("is displayed") { it.boundsInRoot.width > 0 && it.boundsInRoot.right > 0 }
+
+    /** Opens the side menu, and a page of it. */
+    private fun menu(page: String? = null) {
+        compose.onNodeWithContentDescription("Menu").performClick()
+        see("Pembaruan data terakhir")
+        if (page != null) compose.onAllNodes(hasText(page) and hasClickAction()).onLast().performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
     private fun count(value: String, times: String) = compose.onNodeWithContentDescription(value).performScrollTo().performTextInput(times)
 
     @Test
     fun aCashiersDay() {
         compose.setContent { LestariTheme(false) { LestariContent(container) } }
-        see("belum buka shift")
-        show("home")
-        tap("Jual")
         see("Buka shift sebelum berjualan")
         show("sell-without-shift")
         tap("Buka shift")
@@ -102,22 +112,23 @@ class ScreensTest {
         container.shifts.addExpense(container.shifts.open()!!.id, 15_000.0, "Es batu", Instant.now())
         see("Rp 185.000")
         show("shift")
-        see("Jual").performScrollTo().performClick()
+        compose.onAllNodes(hasText("Jual") and hasClickAction()).filterToOne(isDisplayed).performClick()
 
         see("Kopi susu gula aren").performClick()
-        see("Keranjang: 1")
+        see("LANJUT")
         show("sell")
         // a scanner that works as a keyboard: the code of a variant
         compose.onNode(hasSetTextAction()).performTextInput("2000000000022")
         compose.onNode(hasSetTextAction()).performImeAction()
-        see("Keranjang: 2")
+        see("Rp 67.000")
         compose.onNode(hasSetTextAction()).performTextInput("kaos")
         tap("Kaos polos")
         see("Pilih varian")
         see("Merah / M")
         show("variants")
         tap("Merah / M")
-        tap("Keranjang: 3")
+        see("Rp 117.000")
+        tap("LANJUT")
         see("Kaos polos / Merah / L")
         show("cart")
         compose.onNode(hasScrollToNodeAction()).let { list ->
@@ -146,8 +157,16 @@ class ScreensTest {
         assertTrue(text.lines().all { it.length <= 32 })
 
         compose.onNodeWithContentDescription("Kembali").performClick()
+        // the next sale starts without the cash of this one
+        tap("Kopi susu gula aren")
+        tap("LANJUT")
+        tap("Bayar Rp 12.000")
+        see("Uang pas")
+        compose.onNode(hasSetTextAction() and hasText("120.000", substring = true)).assertDoesNotExist()
+        repeat(2) { compose.onNodeWithContentDescription("Kembali").performClick() }
+        menu()
         see("2 data belum terkirim")
-        show("home-unsent")
+        show("menu")
         tap("Transaksi")
         tap("Kopi susu gula aren")
         see("Retur barang").performScrollTo().performClick()
@@ -158,20 +177,18 @@ class ScreensTest {
         see("Diretur").performScrollTo()
         show("receipt-returned")
         assertEquals(8.0, container.products.byId("shirt-l")!!.stock, 0.0)
-        repeat(2) { compose.onNodeWithContentDescription("Kembali").performClick() }
+        compose.onNodeWithContentDescription("Kembali").performClick()
 
-        tap("Produk")
+        menu("Produk")
         see("Teh")
         show("products")
         tap("Kaos polos")
         see("2000000000015")
         show("product")
         tap("Tutup")
-        compose.onNodeWithContentDescription("Kembali").performClick()
 
         // 200.000 + 112.150 - 55.000 - 15.000 = 242.150
-        see("Shift")
-        compose.onAllNodesWithText("Shift")[0].performClick()
+        menu("Shift")
         see("Tutup shift").performScrollTo().performClick()
         see("Rp 242.150")
         count("Rp 100.000", "2")
@@ -181,8 +198,7 @@ class ScreensTest {
         compose.onNode(hasText("Tutup shift") and hasClickAction()).performScrollTo().performClick()
         see("Shift yang sudah ditutup").performScrollTo()
         show("shift-closed")
-        compose.onNodeWithContentDescription("Kembali").performClick()
-        compose.onNodeWithContentDescription("Pengaturan").performClick()
+        menu("Pengaturan")
         see("Bahasa Indonesia")
         show("settings")
         tap("Keluar")
@@ -192,8 +208,7 @@ class ScreensTest {
     @Test
     fun aPrinter() {
         compose.setContent { LestariTheme(false) { LestariContent(container) } }
-        see("Transaksi")
-        compose.onNodeWithContentDescription("Pengaturan").performClick()
+        menu("Pengaturan")
         see("Belum ada printer")
         tap("Pilih")
         see("perangkat Bluetooth di sekitar")
@@ -208,14 +223,14 @@ class ScreensTest {
         tap("Tes cetak")
         see("Terkirim ke printer.")
         assertTrue(FakePrinter.text().contains("Printer berfungsi.\n12345678901234567890123456789012\n"))
-        repeat(2) { compose.onNodeWithContentDescription("Kembali").performClick() }
+        compose.onNodeWithContentDescription("Kembali").performClick()
 
         // the receipt of a sale comes out by itself, once
         FakePrinter.reset()
         container.shifts.start(container.meta.settings().cashDrawers.first(), mapOf(100_000L to 1L), Instant.now())
-        tap("Jual")
+        menu("Jual")
         tap("Kopi susu gula aren")
-        tap("Keranjang: 1")
+        tap("LANJUT")
         tap("Bayar Rp 12.000")
         tap("Selesaikan penjualan")
         see("Terima kasih")
@@ -235,8 +250,7 @@ class ScreensTest {
         val settings = container.meta.settings()
         container.shifts.start(settings.cashDrawers.first(), mapOf(100_000L to 2L), Instant.now())
         compose.setContent { LestariTheme(false) { LestariContent(container) } }
-        see("Transaksi")
-        compose.onAllNodesWithText("Shift")[0].performScrollTo().performClick()
+        menu("Shift")
         see("Tambah pengeluaran").performScrollTo().performClick()
         compose.onNodeWithText("Simpan").assertIsNotEnabled()
         compose.onNode(hasText("Jumlah") and hasSetTextAction()).performTextInput("15000")
@@ -260,7 +274,7 @@ class ScreensTest {
     @Config(qualifiers = "en-rUS-w800dp-h1280dp-land-mdpi")
     fun tabletInEnglish() {
         compose.setContent { LestariTheme(false) { LestariContent(container) } }
-        see("no open shift")
+        see("Open a shift before you sell")
         show("tablet")
     }
 }

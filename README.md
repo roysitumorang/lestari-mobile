@@ -1,9 +1,9 @@
 # lestari-mobile
 
-The cashier app of **Lestari**, for Android phones and tablets. It sells without an internet connection and syncs with
-[lestari-backend](https://github.com/roysitumorang/lestari-backend) when the cashier taps **Sync**. Products, stock, prices,
-reports and settings are managed in the web back office,
-[lestari-client](https://github.com/roysitumorang/lestari-client).
+The app of **Lestari** for Android phones and tablets. Cashiers and the owner sell with it, also without an internet
+connection; the owner manages the whole shop in it as well. It works with
+[lestari-backend](https://github.com/roysitumorang/lestari-backend); [lestari-client](https://github.com/roysitumorang/lestari-client)
+is the same back office in a browser.
 
 | | |
 |---|---|
@@ -23,6 +23,19 @@ reports and settings are managed in the web back office,
 - **Receipt:** print on a Bluetooth receipt printer, by hand or after every sale, or share as text.
 - **Transactions:** the sales of this phone per day, and returns of goods with a cash refund.
 - **Products:** prices, stock and barcodes to look up.
+
+For the owner, online only:
+
+- **Management:** products with photos and variants, categories, stock, stock opname, sales, returns, cash in and out,
+  discounts, taxes and fees. Goods bought are typed over the stock, with their cost and price.
+- **Reports:** the day at a glance, profit and loss, cash flow, sales by day, product and category, inventory, shifts, taxes and
+  fees; every list can be exported to Excel or PDF in *Downloads*.
+- **Settings:** the store, cashiers, payment methods, cash drawers, receipt, two-step verification and data reset.
+
+What the owner saves is downloaded to that phone at once; other phones get it with their next sync.
+
+Everywhere:
+
 - **English and Bahasa Indonesia**, light and dark.
 
 ## Receipt printer
@@ -58,7 +71,7 @@ Everything is stored on the phone first, with ids made there (UUID v7). **Sync**
 `POST /sync`, then downloads what changed with `GET /sync?since=…`.
 
 - Sending twice is safe: the server stores a record once.
-- A record the server refuses stays on the phone, is shown on the home screen with the reason, and is sent again next time.
+- A record the server refuses stays on the phone, is shown in the side menu with the reason, and is sent again next time.
 - Receipt numbers contain a code of the phone, `S/20261226/K7QX-0001`, so two phones never make the same one.
 - Stock on the phone is that of the last sync minus what this phone sold since. Whether a sale may exceed it follows the
   store setting `allow_negative_stock`.
@@ -75,6 +88,7 @@ app/src/main/java/id/lestari/mobile/
   data/repository/   signing in, syncing
   domain/            sale amounts, worked out like the server does; numbers and ids
   di/                AppContainer: the app's singletons
+  ui/manage/         the owner's pages: Resources and SettingsPages describe them, a few screens draw them all
   ui/                a folder per feature: XxxRoute reads data and wires actions, XxxScreen draws
 ```
 
@@ -94,4 +108,4 @@ LESTARI_SERVER=http://127.0.0.1:8080/api/v1 ./gradlew testDebugUnitTest      # a
 LESTARI_SCREENSHOTS=/tmp/shots ./gradlew testDebugUnitTest --tests '*ScreensTest'   # saves every screen
 ```
 
-`ScreensTest` goes through a cashier's day on the JVM (Robolectric), without an emulator.
+`ManageLiveTest` opens every page of the owner against that server and restocks a product. `ScreensTest` goes through a cashier's day on the JVM (Robolectric), without an emulator.

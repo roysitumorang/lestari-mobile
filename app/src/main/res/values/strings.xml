@@ -12,7 +12,6 @@
     <string name="cart_clear">Empty the cart</string>
     <string name="cart_clear_confirm">Take everything out of the cart?</string>
     <string name="cart_empty">The cart is empty.</string>
-    <string name="cart_items">Cart: %1$s items</string>
     <string name="cash">Cash</string>
     <string name="cash_exact">Exact amount</string>
     <string name="cash_received">Cash received</string>
@@ -38,9 +37,7 @@
     <string name="expenses">Expenses</string>
     <string name="fees">Fees</string>
     <string name="hide">Hide</string>
-    <string name="home_no_shift">no open shift</string>
     <string name="home_shift_since">shift open since %1$s</string>
-    <string name="home_today">Hello %1$s, sold today on this phone</string>
     <string name="language">Language</string>
     <string name="less">Less</string>
     <string name="login_action">Sign in</string>
@@ -139,12 +136,9 @@
     <string name="sign_out">Sign out</string>
     <string name="sign_out_confirm">You need the internet to sign in again.</string>
     <string name="stock">Stock</string>
-    <string name="stock_of">Stock %1$s</string>
     <string name="subtotal">Subtotal</string>
     <string name="sync_action">Sync</string>
     <string name="sync_all_sent">Everything is sent</string>
-    <string name="sync_busy">Syncing…</string>
-    <string name="sync_last">Last sync: %1$s</string>
     <string name="sync_never">Never synced</string>
     <string name="sync_refused">The server refused these. They stay on the phone and are sent again with the next sync.</string>
     <string name="tax">Tax %1$s%%</string>

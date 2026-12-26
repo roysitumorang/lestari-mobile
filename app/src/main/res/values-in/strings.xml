@@ -11,7 +11,6 @@
     <string name="cart_clear">Kosongkan keranjang</string>
     <string name="cart_clear_confirm">Keluarkan semua barang dari keranjang?</string>
     <string name="cart_empty">Keranjang masih kosong.</string>
-    <string name="cart_items">Keranjang: %1$s barang</string>
     <string name="cash">Tunai</string>
     <string name="cash_exact">Uang pas</string>
     <string name="cash_received">Uang diterima</string>
@@ -37,9 +36,7 @@
     <string name="expenses">Pengeluaran</string>
     <string name="fees">Biaya tambahan</string>
     <string name="hide">Sembunyikan</string>
-    <string name="home_no_shift">belum buka shift</string>
     <string name="home_shift_since">shift dibuka %1$s</string>
-    <string name="home_today">Halo %1$s, penjualan hari ini di HP ini</string>
     <string name="language">Bahasa</string>
     <string name="less">Kurangi</string>
     <string name="login_action">Masuk</string>
@@ -138,12 +135,9 @@
     <string name="sign_out">Keluar</string>
     <string name="sign_out_confirm">Anda perlu internet untuk masuk lagi.</string>
     <string name="stock">Stok</string>
-    <string name="stock_of">Stok %1$s</string>
     <string name="subtotal">Subtotal</string>
     <string name="sync_action">Sinkronkan</string>
     <string name="sync_all_sent">Semua data terkirim</string>
-    <string name="sync_busy">Menyinkronkan…</string>
-    <string name="sync_last">Sinkron terakhir: %1$s</string>
     <string name="sync_never">Belum pernah sinkron</string>
     <string name="sync_refused">Data ini ditolak server. Datanya tetap ada di HP dan dikirim lagi saat sinkron berikutnya.</string>
     <string name="tax">Pajak %1$s%%</string>

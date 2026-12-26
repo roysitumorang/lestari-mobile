@@ -54,10 +54,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import id.lestari.mobile.R
 import id.lestari.mobile.di.AppContainer
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 val LocalContainer = staticCompositionLocalOf<AppContainer> { error("no container") }
+
+/** Opens the side menu; null on a page that lies on top of another one. */
+val LocalMenu = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** For work that goes on when its page is closed. */
+val LocalScope = staticCompositionLocalOf<CoroutineScope> { error("no scope") }
 
 val LocalSnackbar = staticCompositionLocalOf<SnackbarHostState> { error("no snackbar") }
 
@@ -76,13 +83,17 @@ fun Page(
     onBack: (() -> Unit)?,
     actions: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
+    floating: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) = Scaffold(
     topBar = {
         TopAppBar(
             title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = {
-                if (onBack != null) {
+                val openMenu = LocalMenu.current
+                if (openMenu != null) {
+                    IconButton(openMenu) { Icon(LestariIcons.Menu, stringResource(R.string.m_menu), tint = MaterialTheme.colorScheme.primary) }
+                } else if (onBack != null) {
                     IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                 }
             },
@@ -90,6 +101,7 @@ fun Page(
         )
     },
     bottomBar = bottomBar,
+    floatingActionButton = floating,
     snackbarHost = { SnackbarHost(LocalSnackbar.current) },
     content = content,
 )
@@ -130,16 +142,10 @@ fun ConfirmDialog(title: String, text: String, confirm: String, onDismiss: () ->
     dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
 )
 
-/** The first letters of a name on a colour of its own, where other apps show a photo. */
+/** The first letters of a name, where there is no photo. */
 @Composable
-fun Initials(name: String, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    val (background, text) = listOf(
-        colors.primaryContainer to colors.onPrimaryContainer, colors.secondaryContainer to colors.onSecondaryContainer, colors.tertiaryContainer to colors.onTertiaryContainer,
-    )[Math.floorMod(name.hashCode(), 3)]
-    Box(modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(background), Alignment.Center) {
-        Text(name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }, color = text, fontWeight = FontWeight.Bold)
-    }
+fun Initials(name: String, modifier: Modifier = Modifier) = Box(modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh), Alignment.Center) {
+    Text(name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
 }
 
 /** An amount in whole rupiah: [value] is its digits, shown with dots between the thousands. */
@@ -157,17 +163,18 @@ fun MoneyField(value: String, onChange: (String) -> Unit, label: String, modifie
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
 )
 
-/** Draws the dots without putting them in the text, so the cursor stays where it is typed. */
+/** Draws the dots without putting them in the text, so the cursor stays where it is typed. A decimal point is drawn as a comma. */
 internal object ThousandsTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
-        val length = text.length
+        val end = text.indexOf('.').let { if (it < 0) text.length else it }
+        val start = if (text.startsWith("-")) 2 else 1
         // a dot goes before every digit that has a multiple of three digits from it to the end
-        fun dotsBefore(offset: Int) = (1 until offset).count { (length - it) % 3 == 0 }
-        val shown = buildString { text.forEachIndexed { i, digit -> if (i > 0 && (length - i) % 3 == 0) append('.'); append(digit) } }
+        fun hasDot(i: Int) = i in start until end && (end - i) % 3 == 0
+        val shown = buildString { text.forEachIndexed { i, digit -> if (hasDot(i)) append('.'); append(if (digit == '.') ',' else digit) } }
         return TransformedText(
             AnnotatedString(shown),
             object : OffsetMapping {
-                override fun originalToTransformed(offset: Int) = offset + dotsBefore(offset)
+                override fun originalToTransformed(offset: Int) = offset + (0 until offset).count(::hasDot)
 
                 override fun transformedToOriginal(offset: Int) = shown.take(offset).count { it != '.' }
             },

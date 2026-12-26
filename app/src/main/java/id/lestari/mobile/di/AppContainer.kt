@@ -11,6 +11,7 @@ import id.lestari.mobile.data.local.ShiftStore
 import id.lestari.mobile.data.local.SyncStore
 import id.lestari.mobile.data.printer.ReceiptPrinter
 import id.lestari.mobile.data.remote.Api
+import id.lestari.mobile.data.remote.ManageApi
 import id.lestari.mobile.data.repository.AuthRepository
 import id.lestari.mobile.data.repository.SyncRepository
 
@@ -26,6 +27,7 @@ class AppContainer(context: Context, databaseName: String? = "lestari.db") {
     val printer = ReceiptPrinter(context)
     private val api = Api(session) { context.resources.configuration.locales[0].language.let { if (it == "in" || it == "id") "id" else "en" } }
     val authRepository = AuthRepository(api, session, syncStore)
+    val manage = ManageApi(api, session)
     val syncRepository = SyncRepository(api, session, meta, shifts, sales, syncStore)
 
     companion object {

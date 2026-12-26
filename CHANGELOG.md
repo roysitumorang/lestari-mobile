@@ -4,7 +4,7 @@ Notable changes to this project. Versions follow [Semantic Versioning](https://s
 
 ## Unreleased
 
-A new app: a cash register for the owner and cashiers that works offline, written in Kotlin with Jetpack Compose. It replaces the back office on the phone.
+A new app, written in Kotlin with Jetpack Compose: a cash register that works offline, and the back office for the owner.
 
 ### Added
 
@@ -15,6 +15,7 @@ A new app: a cash register for the owner and cashiers that works offline, writte
 - **Barcode scanning** with the camera or a keyboard scanner
 - **Bluetooth receipt printing** on 58 or 80 mm paper, by hand or after every sale; receipts can also be shared as text
 - Returns with a cash refund
+- **The owner manages the shop on the phone:** products with photos and variants, stock, stock opname, cash in and out, discounts, taxes, fees, cashiers, all reports and all settings. This needs the internet
 
 ### Changed
 
@@ -23,7 +24,8 @@ A new app: a cash register for the owner and cashiers that works offline, writte
 
 ### Removed
 
-- The back-office pages. Products, stock, reports and settings are managed in the web client
+- Branch screens: they stay in the web client
+- What the backend no longer has, such as customers, suppliers, purchases, promotions, billing and online selling
 
 ## 1.0.0 - 2026-12-26
 

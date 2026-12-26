@@ -10,8 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -33,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -52,6 +54,7 @@ import id.lestari.mobile.ui.common.AmountRow
 import id.lestari.mobile.ui.common.BigButton
 import id.lestari.mobile.ui.common.ConfirmDialog
 import id.lestari.mobile.ui.common.EmptyState
+import id.lestari.mobile.ui.common.Initials
 import id.lestari.mobile.ui.common.LestariIcons
 import id.lestari.mobile.ui.common.MoneyField
 import id.lestari.mobile.ui.common.Page
@@ -82,7 +85,7 @@ fun CartScreen(
     var edited by remember { mutableStateOf<CartLine?>(null) }
     var isOtherDiscount by remember { mutableStateOf(false) }
     Page(
-        stringResource(R.string.cart), onBack,
+        if (cart.lines.isEmpty()) stringResource(R.string.cart) else rupiah(cart.totals.total), onBack,
         actions = { if (cart.lines.isNotEmpty()) IconButton({ isClearing = true }) { Icon(Icons.Default.Delete, stringResource(R.string.cart_clear)) } },
         bottomBar = {
             if (cart.lines.isNotEmpty()) {
@@ -97,7 +100,7 @@ fun CartScreen(
             return@Page
         }
         LazyColumn(Modifier.padding(padding).fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(cart.lines, { it.product.id }) { line -> LineRow(line, { onQuantity(line.product, it) }) { edited = line } }
+            itemsIndexed(cart.lines, { _, line -> line.product.id }) { i, line -> LineRow(i + 1, line, { onQuantity(line.product, 0.0) }) { edited = line } }
             item { Extras(cart, onDiscount, { isOtherDiscount = true }, onFee, onNote) }
             item { Panel(Modifier.padding(bottom = 16.dp)) { TotalRows(cart.totals) } }
         }
@@ -107,23 +110,21 @@ fun CartScreen(
     if (isOtherDiscount) AmountDialog(stringResource(R.string.discount), { isOtherDiscount = false }) { onDiscount(Discount("", rupiah(it), "amount", it)) }
 }
 
+/** A line of the cart; tapping it changes the quantity. */
 @Composable
-private fun LineRow(line: CartLine, onQuantity: (Double) -> Unit, onEdit: () -> Unit) = Panel {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(line.product.displayName, style = MaterialTheme.typography.bodyLarge)
-            Text(rupiah(line.unitPrice) + line.product.unit?.let { " / $it" }.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (line.discount > 0) {
-                Text(stringResource(R.string.discount) + " -" + rupiah(line.discount), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            }
-            Text(rupiah(line.subtotal), style = MaterialTheme.typography.titleSmall)
-        }
-        IconButton({ onQuantity(line.quantity - 1) }) {
-            if (line.quantity <= 1) Icon(Icons.Default.Delete, stringResource(R.string.remove)) else Icon(LestariIcons.Minus, stringResource(R.string.less))
-        }
-        Text(number(line.quantity), Modifier.clickable(onClick = onEdit).padding(8.dp), style = MaterialTheme.typography.titleMedium)
-        IconButton({ onQuantity(line.quantity + 1) }) { Icon(Icons.Default.Add, stringResource(R.string.more)) }
+private fun LineRow(place: Int, line: CartLine, onRemove: () -> Unit, onEdit: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(vertical = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+) {
+    Text(place.toString(), style = MaterialTheme.typography.titleLarge)
+    Initials(line.product.name, Modifier.clip(CircleShape))
+    Column(Modifier.weight(1f)) {
+        Text(line.product.displayName, style = MaterialTheme.typography.titleMedium)
+        Text(
+            number(line.quantity) + " x " + rupiah(line.unitPrice) + " = " + rupiah(line.quantity * line.unitPrice), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+        )
+        if (line.discount > 0) Text(stringResource(R.string.discount) + " -" + rupiah(line.discount), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
     }
+    IconButton(onRemove) { Icon(Icons.Default.Delete, stringResource(R.string.remove), tint = MaterialTheme.colorScheme.error) }
 }
 
 @Composable
@@ -163,10 +164,14 @@ private fun QuantityDialog(line: CartLine, onDismiss: () -> Unit, onSave: (Doubl
         onDismiss,
         title = { Text(line.product.displayName) },
         text = {
-            OutlinedTextField(
-                text, { text = it }, label = { Text(stringResource(R.string.quantity)) }, singleLine = true, isError = quantity == null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton({ text = number((quantity ?: 2.0) - 1) }, enabled = quantity == null || quantity > 1) { Icon(LestariIcons.Minus, stringResource(R.string.less)) }
+                OutlinedTextField(
+                    text, { text = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.quantity)) }, singleLine = true, isError = quantity == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                IconButton({ text = number((quantity ?: 0.0) + 1) }) { Icon(Icons.Default.Add, stringResource(R.string.more)) }
+            }
         },
         confirmButton = { TextButton({ onDismiss(); quantity?.let(onSave) }, enabled = quantity != null) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },

@@ -22,14 +22,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.lestari.mobile.R
 import id.lestari.mobile.data.model.Category
 import id.lestari.mobile.data.model.Product
 import id.lestari.mobile.domain.number
 import id.lestari.mobile.domain.rupiah
 import id.lestari.mobile.ui.Navigator
+import id.lestari.mobile.ui.Place
 import id.lestari.mobile.ui.common.AmountRow
 import id.lestari.mobile.ui.common.EmptyState
+import id.lestari.mobile.ui.common.LocalContainer
 import id.lestari.mobile.ui.common.Page
 import id.lestari.mobile.ui.common.query
 import id.lestari.mobile.ui.common.scanBarcode
@@ -49,12 +52,14 @@ fun ProductsRoute(navigator: Navigator) {
     }
     val context = LocalContext.current
     val say = rememberSay()
-    ProductsScreen(data, text, category, { text = it }, { category = it }, { scanBarcode(context, { text = it }) { say(null) } }, navigator::back)
+    val isOwner = LocalContainer.current.session.account.collectAsStateWithLifecycle().value?.role == "owner"
+    val onEdit = { id: String -> navigator.open(Place.Form, "products/$id") }.takeIf { isOwner }
+    ProductsScreen(data, text, category, { text = it }, { category = it }, { scanBarcode(context, { text = it }) { say(null) } }, navigator::back, onEdit)
 }
 
-/** Prices and stock to look up; products are changed in the web back office. */
+/** Prices and stock to look up, also without internet. The owner can go on to change them: [onEdit] is null for a cashier. */
 @Composable
-fun ProductsScreen(data: ProductsData?, text: String, category: String?, onText: (String) -> Unit, onCategory: (String?) -> Unit, onScan: () -> Unit, onBack: () -> Unit) {
+fun ProductsScreen(data: ProductsData?, text: String, category: String?, onText: (String) -> Unit, onCategory: (String?) -> Unit, onScan: () -> Unit, onBack: () -> Unit, onEdit: ((String) -> Unit)? = null) {
     var shown by remember { mutableStateOf<Pair<Product, List<Product>>?>(null) }
     Page(stringResource(R.string.products), onBack) { padding ->
         Column(Modifier.padding(padding).fillMaxSize(), Arrangement.spacedBy(8.dp)) {
@@ -74,11 +79,11 @@ fun ProductsScreen(data: ProductsData?, text: String, category: String?, onText:
             }
         }
     }
-    shown?.let { (product, variants) -> ProductDialog(product, variants) { shown = null } }
+    shown?.let { (product, variants) -> ProductDialog(product, variants, onEdit) { shown = null } }
 }
 
 @Composable
-private fun ProductDialog(product: Product, variants: List<Product>, onDismiss: () -> Unit) = AlertDialog(
+private fun ProductDialog(product: Product, variants: List<Product>, onEdit: ((String) -> Unit)?, onDismiss: () -> Unit) = AlertDialog(
     onDismiss,
     title = { Text(product.name) },
     text = {
@@ -97,4 +102,5 @@ private fun ProductDialog(product: Product, variants: List<Product>, onDismiss: 
         }
     },
     confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.close)) } },
+    dismissButton = { if (onEdit != null) TextButton({ onDismiss(); onEdit(product.id) }) { Text(stringResource(R.string.m_edit)) } },
 )

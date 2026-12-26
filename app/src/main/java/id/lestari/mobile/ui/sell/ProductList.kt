@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -29,6 +30,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,7 +47,7 @@ import id.lestari.mobile.ui.common.LestariIcons
  * search key of the phone's keyboard.
  */
 @Composable
-fun SearchBox(text: String, onChange: (String) -> Unit, onEnter: (String) -> Unit, onScan: (() -> Unit)?, modifier: Modifier = Modifier) = OutlinedTextField(
+fun SearchBox(text: String, onChange: (String) -> Unit, onEnter: (String) -> Unit, onScan: (() -> Unit)?, modifier: Modifier = Modifier, hint: String = stringResource(R.string.search_products)) = OutlinedTextField(
     value = text,
     onValueChange = onChange,
     modifier = modifier.fillMaxWidth().onPreviewKeyEvent { event ->
@@ -53,7 +55,7 @@ fun SearchBox(text: String, onChange: (String) -> Unit, onEnter: (String) -> Uni
         if (isEnter && event.type == KeyEventType.KeyDown) onEnter(text)
         isEnter
     },
-    placeholder = { Text(stringResource(R.string.search_products)) },
+    placeholder = { Text(hint, maxLines = 1) },
     leadingIcon = { Icon(Icons.Default.Search, null) },
     trailingIcon = {
         Row {
@@ -77,27 +79,24 @@ fun CategoryChips(categories: List<Category>, selected: String?, onSelect: (Stri
 }
 
 @Composable
-fun ProductRow(product: Product, variantCount: Int?, inCart: Double, modifier: Modifier = Modifier) =
-    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+fun ProductRow(product: Product, variantCount: Int?, inCart: Double, modifier: Modifier = Modifier) {
+    val isOut = product.trackStock && product.stock <= 0 || !product.isAvailable
+    Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).alpha(if (isOut) 0.5f else 1f), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         Initials(product.name)
         Column(Modifier.weight(1f)) {
-            Text(product.variantName ?: product.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val details = listOfNotNull(
-                variantCount?.let { pluralStringResource(R.plurals.variants_count, it, it) },
-                if (product.trackStock) stringResource(R.string.stock_of, number(product.stock) + product.unit?.let { " $it" }.orEmpty()) else null,
-                if (product.isAvailable) null else stringResource(R.string.not_for_sale),
-            )
-            if (details.isNotEmpty()) {
-                val isShort = product.isLow || !product.isAvailable
-                Text(
-                    details.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                    color = if (isShort) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(product.variantName ?: product.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             val price = rupiah(product.sellingPrice)
-            Text(if (product.hasVariants) stringResource(R.string.price_from, price) else price, style = MaterialTheme.typography.titleSmall)
-            if (inCart > 0) Badge(containerColor = MaterialTheme.colorScheme.primary) { Text(number(inCart), Modifier.padding(horizontal = 4.dp)) }
+            Text(
+                listOfNotNull(
+                    if (product.trackStock) stringResource(R.string.m_left_1_s, number(product.stock) + product.unit?.let { " $it" }.orEmpty()) else null,
+                    if (product.hasVariants) stringResource(R.string.price_from, price) else price,
+                    variantCount?.let { pluralStringResource(R.plurals.variants_count, it, it) },
+                    if (product.isAvailable) null else stringResource(R.string.not_for_sale),
+                ).joinToString("  •  "),
+                style = MaterialTheme.typography.bodyMedium, color = if (product.isLow && !isOut) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        if (inCart > 0) Badge(containerColor = MaterialTheme.colorScheme.primary) { Text(number(inCart), Modifier.padding(4.dp), style = MaterialTheme.typography.labelLarge) }
     }
+}
+

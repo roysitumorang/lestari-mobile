@@ -10,7 +10,7 @@ import org.junit.Test
 class FieldsTest {
     @Test
     fun dotsKeepTheCursorInPlace() {
-        for ((digits, shown) in mapOf("" to "", "5" to "5", "150" to "150", "1500" to "1.500", "15000" to "15.000", "1234567" to "1.234.567")) {
+        for ((digits, shown) in mapOf("4333.33" to "4.333,33", "-1500" to "-1.500", "-150" to "-150", "" to "", "5" to "5", "150" to "150", "1500" to "1.500", "15000" to "15.000", "1234567" to "1.234.567")) {
             val field = ThousandsTransformation.filter(AnnotatedString(digits))
             assertEquals(shown, field.text.text)
             assertEquals(shown.length, field.offsetMapping.originalToTransformed(digits.length))

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -26,11 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -95,6 +99,8 @@ fun LoginScreen(state: LoginState, savedServer: String, savedEmail: String, onSi
     var password by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
     var isPasswordShown by rememberSaveable { mutableStateOf(false) }
+    // asked until somebody signed in once
+    var isServerShown by rememberSaveable { mutableStateOf(savedEmail.isEmpty()) }
     val canSignIn = !state.isBusy && server.isNotBlank() && email.isNotBlank() && password.isNotEmpty()
     val submit = { if (canSignIn) onSignIn(server, email, password, code) }
     Surface(Modifier.fillMaxSize()) {
@@ -103,28 +109,33 @@ fun LoginScreen(state: LoginState, savedServer: String, savedEmail: String, onSi
             Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
             Column(Modifier.form(), Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text(stringResource(R.string.login_intro), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(
-                    server, { server = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.login_server)) }, singleLine = true,
-                    supportingText = { Text(stringResource(R.string.login_server_help)) },
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+                Text(
+                    stringResource(R.string.app_name), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
                 )
-                OutlinedTextField(
-                    email, { email = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.login_email)) }, singleLine = true,
+                Text(stringResource(R.string.login_intro), Modifier.fillMaxWidth().padding(bottom = 12.dp), textAlign = TextAlign.Center)
+                PillField(
+                    email, { email = it }, stringResource(R.string.login_email),
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
                 )
-                OutlinedTextField(
-                    password, { password = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.login_password)) }, singleLine = true,
+                PillField(
+                    password, { password = it }, stringResource(R.string.login_password),
                     visualTransformation = if (isPasswordShown) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = { TextButton({ isPasswordShown = !isPasswordShown }) { Text(stringResource(if (isPasswordShown) R.string.hide else R.string.show)) } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (state.needsCode) ImeAction.Next else ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { submit() }),
                 )
+                if (isServerShown) {
+                    PillField(
+                        server, { server = it }, stringResource(R.string.login_server), supportingText = stringResource(R.string.login_server_help),
+                        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+                    )
+                } else {
+                    TextButton({ isServerShown = true }, Modifier.align(Alignment.End)) { Text(stringResource(R.string.m_server_1_s, server.substringAfter("://").substringBefore('/'))) }
+                }
                 if (state.needsCode) {
-                    OutlinedTextField(
-                        code, { code = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.login_code)) }, singleLine = true,
-                        supportingText = { Text(stringResource(R.string.login_code_help)) },
+                    PillField(
+                        code, { code = it }, stringResource(R.string.login_code), supportingText = stringResource(R.string.login_code_help),
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { submit() }),
                     )
                 }
@@ -135,4 +146,16 @@ fun LoginScreen(state: LoginState, savedServer: String, savedEmail: String, onSi
             }
         }
     }
+}
+
+@Composable
+private fun PillField(
+    value: String, onChange: (String) -> Unit, label: String, supportingText: String? = null, visualTransformation: VisualTransformation = VisualTransformation.None, trailingIcon: (@Composable () -> Unit)? = null,
+    keyboardOptions: KeyboardOptions, keyboardActions: KeyboardActions = KeyboardActions.Default,
+) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleSmall)
+    OutlinedTextField(
+        value, onChange, Modifier.fillMaxWidth().semantics { contentDescription = label }, placeholder = { Text(label) }, supportingText = supportingText?.let { { Text(it) } }, singleLine = true, shape = CircleShape,
+        visualTransformation = visualTransformation, trailingIcon = trailingIcon, keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
+    )
 }

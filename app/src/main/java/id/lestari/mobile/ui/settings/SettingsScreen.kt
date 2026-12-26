@@ -41,6 +41,7 @@ import id.lestari.mobile.ui.common.Panel
 import id.lestari.mobile.ui.common.form
 import id.lestari.mobile.ui.common.query
 import id.lestari.mobile.ui.home.SyncViewModel
+import id.lestari.mobile.ui.manage.ShopSettingsMenu
 
 @Composable
 fun SettingsRoute(navigator: Navigator, account: Account, sync: SyncViewModel) {
@@ -53,11 +54,12 @@ fun SettingsRoute(navigator: Navigator, account: Account, sync: SyncViewModel) {
         onLanguage = { context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(it) },
         onPrinter = { navigator.open(Place.Printer) },
         onSignOut = { sync.signOut(); navigator.startOver() },
+        shop = { if (account.role == "owner") Panel { ShopSettingsMenu(navigator) } },
     )
 }
 
 @Composable
-fun SettingsScreen(account: Account, server: String, unsent: Int, printer: String, onBack: () -> Unit, onLanguage: (String) -> Unit, onPrinter: () -> Unit, onSignOut: () -> Unit) = Page(stringResource(R.string.settings), onBack) { padding ->
+fun SettingsScreen(account: Account, server: String, unsent: Int, printer: String, onBack: () -> Unit, onLanguage: (String) -> Unit, onPrinter: () -> Unit, onSignOut: () -> Unit, shop: @Composable () -> Unit = {}) = Page(stringResource(R.string.settings), onBack) { padding ->
     var isLeaving by remember { mutableStateOf(false) }
     val language = LocalConfiguration.current.locales[0].language
     val isIndonesian = language == "in" || language == "id"
@@ -77,6 +79,7 @@ fun SettingsScreen(account: Account, server: String, unsent: Int, printer: Strin
                     TextButton(onPrinter) { Text(stringResource(if (printer.isEmpty()) R.string.printer_choose else R.string.settings)) }
                 }
             }
+            shop()
             Panel {
                 AmountRow(stringResource(R.string.account), account.name)
                 AmountRow(stringResource(R.string.login_email), account.email)

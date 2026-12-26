@@ -7,6 +7,9 @@ import id.lestari.mobile.data.model.WholesalePrice
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** The order of a product list. */
+enum class ProductSort(internal val order: String) { NAME(""), PRICE("14, "), STOCK("20, ") }
+
 /** The products of the branch, as of the last download and minus what was sold since. */
 class ProductStore(private val database: Database) {
 
@@ -16,7 +19,7 @@ class ProductStore(private val database: Database) {
      * [text] is a full-text search: every word has to start a word of the name, the variant, the SKU or the barcode, in any
      * order. "kaos l" finds the parent of "Kaos polos / L".
      */
-    fun find(text: String = "", categoryId: String? = null, limit: Int = 300): List<Product> {
+    fun find(text: String = "", categoryId: String? = null, limit: Int = 300, sort: ProductSort = ProductSort.NAME): List<Product> {
         val match = matchOf(text)
         val conditions = mutableListOf("p.parent_id IS NULL")
         val args = mutableListOf<Any?>()
@@ -32,7 +35,7 @@ class ProductStore(private val database: Database) {
         }
         args += limit
         return database.readableDatabase.list(
-            "SELECT $COLUMNS FROM products p WHERE ${conditions.joinToString(" AND ")} ORDER BY p.name COLLATE NOCASE, p.row LIMIT ?",
+            "SELECT $COLUMNS FROM products p WHERE ${conditions.joinToString(" AND ")} ORDER BY ${sort.order}p.name COLLATE NOCASE, p.row LIMIT ?",
             *args.toTypedArray(),
         ) { product() }
     }

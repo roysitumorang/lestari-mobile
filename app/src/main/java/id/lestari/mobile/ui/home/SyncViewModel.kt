@@ -20,12 +20,18 @@ class SyncViewModel(private val container: AppContainer) : ViewModel() {
     private val mutableState = MutableStateFlow(SyncUiState())
     val state: StateFlow<SyncUiState> = mutableState.asStateFlow()
 
+    /** Something changed while a sync was running. */
+    private var isAskedAgain = false
+
     init {
         if (container.session.account.value?.branchId != container.meta.branchId) sync()
     }
 
     fun sync() {
-        if (state.value.isBusy) return
+        if (state.value.isBusy) {
+            isAskedAgain = true
+            return
+        }
         mutableState.value = SyncUiState(isBusy = true)
         viewModelScope.launch {
             mutableState.value = try {
@@ -37,6 +43,10 @@ class SyncViewModel(private val container: AppContainer) : ViewModel() {
                 SyncUiState(message = e.message)
             } catch (_: IOException) {
                 SyncUiState(error = R.string.no_connection)
+            }
+            if (isAskedAgain) {
+                isAskedAgain = false
+                sync()
             }
         }
     }
