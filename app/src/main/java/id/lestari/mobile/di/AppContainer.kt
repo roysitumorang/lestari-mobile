@@ -9,6 +9,7 @@ import id.lestari.mobile.data.local.SaleStore
 import id.lestari.mobile.data.local.Session
 import id.lestari.mobile.data.local.ShiftStore
 import id.lestari.mobile.data.local.SyncStore
+import id.lestari.mobile.data.printer.ReceiptPrinter
 import id.lestari.mobile.data.remote.Api
 import id.lestari.mobile.data.repository.AuthRepository
 import id.lestari.mobile.data.repository.SyncRepository
@@ -22,6 +23,7 @@ class AppContainer(context: Context, databaseName: String? = "lestari.db") {
     val sales = SaleStore(database, meta)
     val shifts = ShiftStore(database)
     val syncStore = SyncStore(database)
+    val printer = ReceiptPrinter(context)
     private val api = Api(session) { context.resources.configuration.locales[0].language.let { if (it == "in" || it == "id") "id" else "en" } }
     val authRepository = AuthRepository(api, session, syncStore)
     val syncRepository = SyncRepository(api, session, meta, shifts, sales, syncStore)

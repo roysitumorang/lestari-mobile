@@ -14,6 +14,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,10 +27,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.lestari.mobile.BuildConfig
 import id.lestari.mobile.R
 import id.lestari.mobile.data.model.Account
 import id.lestari.mobile.ui.Navigator
+import id.lestari.mobile.ui.Place
 import id.lestari.mobile.ui.common.AmountRow
 import id.lestari.mobile.ui.common.ConfirmDialog
 import id.lestari.mobile.ui.common.LocalContainer
@@ -42,16 +45,19 @@ import id.lestari.mobile.ui.home.SyncViewModel
 @Composable
 fun SettingsRoute(navigator: Navigator, account: Account, sync: SyncViewModel) {
     val context = LocalContext.current
+    val container = LocalContainer.current
     val unsent by query { syncStore.unsent().total }
+    val printer by container.printer.settings.collectAsStateWithLifecycle()
     SettingsScreen(
-        account, LocalContainer.current.session.server, unsent ?: 0, navigator::back,
+        account, container.session.server, unsent ?: 0, printer.name, navigator::back,
         onLanguage = { context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(it) },
+        onPrinter = { navigator.open(Place.Printer) },
         onSignOut = { sync.signOut(); navigator.startOver() },
     )
 }
 
 @Composable
-fun SettingsScreen(account: Account, server: String, unsent: Int, onBack: () -> Unit, onLanguage: (String) -> Unit, onSignOut: () -> Unit) = Page(stringResource(R.string.settings), onBack) { padding ->
+fun SettingsScreen(account: Account, server: String, unsent: Int, printer: String, onBack: () -> Unit, onLanguage: (String) -> Unit, onPrinter: () -> Unit, onSignOut: () -> Unit) = Page(stringResource(R.string.settings), onBack) { padding ->
     var isLeaving by remember { mutableStateOf(false) }
     val language = LocalConfiguration.current.locales[0].language
     val isIndonesian = language == "in" || language == "id"
@@ -62,6 +68,13 @@ fun SettingsScreen(account: Account, server: String, unsent: Int, onBack: () -> 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(isIndonesian, { onLanguage("id") }, { Text("Bahasa Indonesia") })
                     FilterChip(!isIndonesian, { onLanguage("en") }, { Text("English") })
+                }
+            }
+            Panel {
+                Text(stringResource(R.string.printer), style = MaterialTheme.typography.titleSmall)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(printer.ifEmpty { stringResource(R.string.printer_none) }, Modifier.weight(1f))
+                    TextButton(onPrinter) { Text(stringResource(if (printer.isEmpty()) R.string.printer_choose else R.string.settings)) }
                 }
             }
             Panel {

@@ -19,6 +19,8 @@ import id.lestari.mobile.ui.common.LocalContainer
 import id.lestari.mobile.ui.common.LocalSnackbar
 import id.lestari.mobile.ui.home.HomeRoute
 import id.lestari.mobile.ui.home.SyncViewModel
+import id.lestari.mobile.ui.printer.PrintMessages
+import id.lestari.mobile.ui.printer.PrinterRoute
 import id.lestari.mobile.ui.products.ProductsRoute
 import id.lestari.mobile.ui.sales.ReceiptRoute
 import id.lestari.mobile.ui.sales.ReturnRoute
@@ -31,7 +33,7 @@ import id.lestari.mobile.ui.settings.SettingsRoute
 import id.lestari.mobile.ui.shift.ShiftCloseRoute
 import id.lestari.mobile.ui.shift.ShiftRoute
 
-enum class Place { Home, Sell, Cart, Pay, Receipt, Sales, Return, Shift, ShiftClose, Products, Settings }
+enum class Place { Home, Sell, Cart, Pay, Receipt, Sales, Return, Shift, ShiftClose, Products, Settings, Printer }
 
 /** A screen, and the record it shows. */
 data class Screen(val place: Place, val id: String = "", val isNew: Boolean = false)
@@ -78,6 +80,7 @@ fun LestariContent(container: AppContainer, navigator: Navigator = rememberNavig
         // both outlive their screens: a sync goes on, and the cart stays, while the cashier looks at something else
         val sync = viewModel(key = "sync") { SyncViewModel(container) }
         val sell = viewModel(key = "sell-" + signedIn.userId) { SellViewModel(container) }
+        PrintMessages(container.printer)
         BackHandler(navigator.canGoBack, navigator::back)
         val screen = navigator.current
         rememberSaveableStateHolder().SaveableStateProvider(screen.toString()) {
@@ -93,6 +96,7 @@ fun LestariContent(container: AppContainer, navigator: Navigator = rememberNavig
                 Place.ShiftClose -> ShiftCloseRoute(navigator)
                 Place.Products -> ProductsRoute(navigator)
                 Place.Settings -> SettingsRoute(navigator, signedIn, sync)
+                Place.Printer -> PrinterRoute(navigator)
             }
         }
     }

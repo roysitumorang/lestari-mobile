@@ -48,7 +48,7 @@ import org.robolectric.annotation.GraphicsMode
 /** A cashier's day through the screens, in Indonesian. With LESTARI_SCREENSHOTS set to a folder it saves what it sees. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [36], qualifiers = "in-rID-w411dp-h891dp-xhdpi")
+@Config(sdk = [36], qualifiers = "in-rID-w411dp-h891dp-xhdpi", shadows = [FakePrinter::class])
 class ScreensTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -58,6 +58,7 @@ class ScreensTest {
 
     @Before
     fun signIn() {
+        FakePrinter.reset()
         container.session.signIn(Account("u", "Vina Pazary", "kasir@lestari.id", "cashier", "Toko Lestari", "branch", "Pusat"), "a", "r")
         container.syncStore.saveDownload(StoreTest.download(), "branch", Instant.now())
     }
@@ -186,6 +187,46 @@ class ScreensTest {
         show("settings")
         tap("Keluar")
         see("hanya kasir@lestari.id yang bisa masuk")
+    }
+
+    @Test
+    fun aPrinter() {
+        compose.setContent { LestariTheme(false) { LestariContent(container) } }
+        see("Transaksi")
+        compose.onNodeWithContentDescription("Pengaturan").performClick()
+        see("Belum ada printer")
+        tap("Pilih")
+        see("perangkat Bluetooth di sekitar")
+        show("printer-not-allowed")
+        compose.onNodeWithContentDescription("Kembali").performClick()
+        // allowed and paired meanwhile
+        FakePrinter.pair(ApplicationProvider.getApplicationContext())
+        tap("Pilih")
+        tap("RPP02N")
+        tap("Cetak setelah setiap penjualan")
+        show("printer")
+        tap("Tes cetak")
+        see("Terkirim ke printer.")
+        assertTrue(FakePrinter.text().contains("Printer berfungsi.\n12345678901234567890123456789012\n"))
+        repeat(2) { compose.onNodeWithContentDescription("Kembali").performClick() }
+
+        // the receipt of a sale comes out by itself, once
+        FakePrinter.reset()
+        container.shifts.start(container.meta.settings().cashDrawers.first(), mapOf(100_000L to 1L), Instant.now())
+        tap("Jual")
+        tap("Kopi susu gula aren")
+        tap("Keranjang: 1")
+        tap("Bayar Rp 12.000")
+        tap("Selesaikan penjualan")
+        see("Terima kasih")
+        compose.waitUntil(10_000) { FakePrinter.text().contains("Terima kasih") && container.printer.pending.value == 0 }
+        val receipt = FakePrinter.text()
+        assertEquals(receiptText(compose.activity, container.sales.find(LocalDate.now()).single(), container.meta.settings().store) + "\n", receipt)
+        compose.waitForIdle()
+        assertEquals(1, FakePrinter.connections)
+        compose.onNodeWithContentDescription("Cetak").performClick()
+        compose.waitUntil(10_000) { FakePrinter.text() == receipt + receipt }
+        show("printed")
     }
 
     @Test

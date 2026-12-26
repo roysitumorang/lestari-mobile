@@ -13,7 +13,8 @@ A new app: a cash register for the owner and cashiers that works offline, writte
 - **Shifts** with counted notes and coins, expenses, expected cash, and a reason when the count differs
 - **Variants** with their own price and stock
 - **Barcode scanning** with the camera or a keyboard scanner
-- Receipts to print or share, and returns with a cash refund
+- **Bluetooth receipt printing** on 58 or 80 mm paper, by hand or after every sale; receipts can also be shared as text
+- Returns with a cash refund
 
 ### Changed
 
@@ -22,7 +23,7 @@ A new app: a cash register for the owner and cashiers that works offline, writte
 
 ### Removed
 
-- The back-office pages. Products, purchases, reports and settings are managed in the web client
+- The back-office pages. Products, stock, reports and settings are managed in the web client
 
 ## 1.0.0 - 2026-12-26
 

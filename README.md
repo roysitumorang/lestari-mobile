@@ -1,8 +1,8 @@
 # lestari-mobile
 
 The cashier app of **Lestari**, for Android phones and tablets. It sells without an internet connection and syncs with
-[lestari-backend](https://github.com/roysitumorang/lestari-backend) when the cashier taps **Sync**. Products, prices,
-purchases, reports and settings are managed in the web back office,
+[lestari-backend](https://github.com/roysitumorang/lestari-backend) when the cashier taps **Sync**. Products, stock, prices,
+reports and settings are managed in the web back office,
 [lestari-client](https://github.com/roysitumorang/lestari-client).
 
 | | |
@@ -20,10 +20,21 @@ purchases, reports and settings are managed in the web back office,
 - **Sell:** full-text search, categories, variants, wholesale prices, discounts, fees, service charge, tax and rounding.
 - **Barcodes:** the camera, or a scanner that works as a keyboard (USB or Bluetooth): it types into the search box.
 - **Payment:** cash with change, and the payment methods of the shop. There are no credit sales.
-- **Receipt:** print through Android's print dialog (58 mm layout), or share as text.
+- **Receipt:** print on a Bluetooth receipt printer, by hand or after every sale, or share as text.
 - **Transactions:** the sales of this phone per day, and returns of goods with a cash refund.
 - **Products:** prices, stock and barcodes to look up.
 - **English and Bahasa Indonesia**, light and dark.
+
+## Receipt printer
+
+It prints directly on ESC/POS receipt printers with classic Bluetooth, on 58 mm (32 characters) or 80 mm paper (48, with a cut).
+
+1. Switch the printer on and pair it in Android's Bluetooth settings. The PIN is often `0000` or `1234`.
+2. In the app: **Settings**, **Receipt printer**, allow nearby devices, choose the printer, then **Test print**. If the row of digits
+   breaks into two lines, choose 58 mm.
+
+Printers with only Bluetooth Low Energy, Wi-Fi or USB don't work. Letters with accents are printed without them, because
+printers disagree on every character outside ASCII.
 
 ## Build and run
 
@@ -59,6 +70,7 @@ Everything is stored on the phone first, with ids made there (UUID v7). **Sync**
 ```
 app/src/main/java/id/lestari/mobile/
   data/local/        Database (schema, full-text index and its triggers) and the stores that read and write it
+  data/printer/      EscPos (the printer language) and ReceiptPrinter (Bluetooth)
   data/remote/       Api: requests, token renewal
   data/repository/   signing in, syncing
   domain/            sale amounts, worked out like the server does; numbers and ids

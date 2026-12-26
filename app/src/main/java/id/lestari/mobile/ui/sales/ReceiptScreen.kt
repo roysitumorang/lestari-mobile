@@ -18,7 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -26,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.lestari.mobile.R
 import id.lestari.mobile.data.model.Sale
 import id.lestari.mobile.data.model.SaleReturn
@@ -39,6 +44,7 @@ import id.lestari.mobile.ui.Screen
 import id.lestari.mobile.ui.common.AmountRow
 import id.lestari.mobile.ui.common.BigButton
 import id.lestari.mobile.ui.common.LestariIcons
+import id.lestari.mobile.ui.common.LocalContainer
 import id.lestari.mobile.ui.common.Page
 import id.lestari.mobile.ui.common.Panel
 import id.lestari.mobile.ui.common.dateTime
@@ -50,12 +56,24 @@ data class ReceiptData(val sale: Sale, val returns: List<SaleReturn>, val store:
 @Composable
 fun ReceiptRoute(navigator: Navigator, saleId: String, isNew: Boolean) {
     val context = LocalContext.current
+    val printer = LocalContainer.current.printer
+    val settings by printer.settings.collectAsStateWithLifecycle()
+    val pending by printer.pending.collectAsStateWithLifecycle()
     val data by query(saleId) {
         sales.byId(saleId)?.let { sale -> ReceiptData(sale, sales.returnsOf(sale.id), meta.settings().store, sales.returnable(sale).any { it.left > 0 }) }
     }
+    fun print(receipt: ReceiptData) = printer.print(receiptLines(context, receipt.sale, receipt.store, settings.columns))
+    var isPrinted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(data) {
+        val receipt = data
+        if (isNew && receipt != null && !isPrinted && settings.address != null && settings.printsAfterSale) {
+            isPrinted = true
+            print(receipt)
+        }
+    }
     ReceiptScreen(
-        data, isNew, onBack = { if (isNew) navigator.startOver() else navigator.back() },
-        onPrint = { data?.let { printReceipt(context, it.sale, it.store) } }, onShare = { data?.let { share(context, receiptText(context, it.sale, it.store)) } },
+        data, isNew, isPrinting = pending > 0, onBack = { if (isNew) navigator.startOver() else navigator.back() },
+        onPrint = { if (settings.address == null) navigator.open(Place.Printer) else data?.let(::print) }, onShare = { data?.let { share(context, receiptText(context, it.sale, it.store)) } },
         onReturn = { navigator.open(Place.Return, saleId) }, onNewSale = { navigator.startOver(Screen(Place.Sell)) },
     )
 }
@@ -64,10 +82,10 @@ private fun share(context: Context, text: String) =
     context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 
 @Composable
-fun ReceiptScreen(data: ReceiptData?, isNew: Boolean, onBack: () -> Unit, onPrint: () -> Unit, onShare: () -> Unit, onReturn: () -> Unit, onNewSale: () -> Unit) = Page(
+fun ReceiptScreen(data: ReceiptData?, isNew: Boolean, isPrinting: Boolean, onBack: () -> Unit, onPrint: () -> Unit, onShare: () -> Unit, onReturn: () -> Unit, onNewSale: () -> Unit) = Page(
     stringResource(if (isNew) R.string.sale_done else R.string.receipt), onBack,
     actions = {
-        IconButton(onPrint) { Icon(LestariIcons.Print, stringResource(R.string.print)) }
+        IconButton(onPrint, enabled = !isPrinting) { Icon(LestariIcons.Print, stringResource(R.string.print)) }
         IconButton(onShare) { Icon(Icons.Default.Share, stringResource(R.string.share)) }
     },
 ) { padding ->
