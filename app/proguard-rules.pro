@@ -1,1 +1,1 @@
-# No reflection-based libraries are used; the default optimized rules are sufficient.
+# The libraries bring their own rules; the app itself uses no reflection.
