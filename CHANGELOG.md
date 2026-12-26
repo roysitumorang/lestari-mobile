@@ -2,6 +2,31 @@
 
 Notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+A new app, written in Kotlin with Jetpack Compose: a cash register that works offline, and the back office for the owner.
+
+### Added
+
+- **Selling without internet.** Products are kept on the phone; shifts, sales and returns are sent with the **Sync** button
+- **Full-text search** in SQLite by name, variant, SKU or barcode
+- **Shifts** with counted notes and coins, expenses, expected cash, and a reason when the count differs
+- **Variants** with their own price and stock
+- **Barcode scanning** with the camera or a keyboard scanner
+- **Bluetooth receipt printing** on 58 or 80 mm paper, by hand or after every sale; receipts can also be shared as text
+- Returns with a cash refund
+- **The owner manages the shop on the phone:** products with photos and variants, stock, stock opname, cash in and out, discounts, taxes, fees, cashiers, all reports and all settings. This needs the internet
+
+### Changed
+
+- **It needs the `lestari-backend` version with `/sync`.** It does not work with 1.0.0
+- The release APK is shrunk with R8 and its code is compressed
+
+### Removed
+
+- Branch screens: they stay in the web client
+- What the backend no longer has, such as customers, suppliers, purchases, promotions, billing and online selling
+
 ## 1.0.0 - 2026-12-26
 
 First release of the Lestari back office for Android.
