@@ -81,7 +81,7 @@ class SyncRepository(
         "opened_at" to time(shift.openedAt),
         "opening_cash" to shift.openingCash,
         "opening_denominations" to encode(shift.openingDenominations),
-        "expenses" to shift.expenses.toJson { jsonOf("id" to it.id, "created_at" to time(it.createdAt), "amount" to it.amount, "description" to it.description) },
+        "expenses" to shift.expenses.toJson { jsonOf("id" to it.id, "spent_at" to time(it.createdAt), "amount" to it.amount, "description" to it.description) },
     ).apply {
         if (shift.closedAt != null) {
             put("closed_at", time(shift.closedAt))
@@ -97,7 +97,7 @@ class SyncRepository(
     private fun encode(sale: Sale) = jsonOf(
         "id" to sale.id,
         "receipt_number" to sale.receiptNumber,
-        "created_at" to time(sale.createdAt),
+        "sold_at" to time(sale.createdAt),
         "shift_id" to sale.shiftId,
         "payment_method" to sale.paymentMethod,
         "items" to sale.items.toJson {
@@ -122,7 +122,7 @@ class SyncRepository(
     private fun encode(item: SaleReturn) = jsonOf(
         "id" to item.id,
         "sale_id" to item.saleId,
-        "created_at" to time(item.createdAt),
+        "returned_at" to time(item.createdAt),
         "shift_id" to item.shiftId,
         "refund_method" to item.refundMethod,
         "reason" to item.reason,

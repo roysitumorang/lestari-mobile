@@ -72,3 +72,30 @@ fun lineText(resource: Resource, row: JSONObject): String = resource.lineKeys.ma
         else -> value
     }
 }.joinToString(" · ")
+
+/** What an entry of the activity log changed, one line each: `Selling price: 15.000 → 16.500`, and why something was deleted. */
+@Composable
+fun changeLines(row: JSONObject): List<String> {
+    val changes = row.optJSONObject("changes").takeIf { row.optString("action").endsWith("_updated") }
+    val lines = changes?.keys()?.asSequence()?.toList().orEmpty().map { key ->
+        val values = changes?.optJSONArray(key)
+        attributeName(key) + ": " + plainText(values?.opt(0)) + " → " + plainText(values?.opt(1))
+    }
+    val reason = row.at("reason")?.toString() ?: return lines
+    return lines + (stringResource(R.string.m_reason) + ": " + reason)
+}
+
+private val ATTRIBUTES: Map<String, Int> by lazy {
+    (Resources.all.values.flatMap { it.columns + it.fields + it.details } + SettingsPages.all.values.flatMap { it.fields }).asReversed().associate { it.key to it.label }
+}
+
+@Composable
+private fun attributeName(key: String): String = ATTRIBUTES[key]?.let { stringResource(it) } ?: key.replace('_', ' ').replaceFirstChar(Char::uppercase)
+
+@Composable
+private fun plainText(value: Any?): String = when (value) {
+    null, JSONObject.NULL, "" -> "–"
+    is Boolean -> stringResource(if (value) R.string.m_yes else R.string.m_no)
+    is Number -> number(value.toDouble())
+    else -> value.toString()
+}

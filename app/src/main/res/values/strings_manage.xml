@@ -7,7 +7,6 @@
     <string name="m_a4">A4</string>
     <string name="m_accounting">Accounting</string>
     <string name="m_accounts_for_the_people_who_sell_a">Accounts for the people who sell. A cashier can sell, take returns and open or close a shift, but cannot see cost prices, profit, reports or settings.</string>
-    <string name="m_action">Action</string>
     <string name="m_active">Active</string>
     <string name="m_activity_log">Activity log</string>
     <string name="m_add">Add</string>
@@ -32,9 +31,7 @@
     <string name="m_apply_counted_quantities_to_stock">Apply counted quantities to stock?</string>
     <string name="m_approve_apply">Approve &amp; apply</string>
     <string name="m_approved">Approved</string>
-    <string name="m_april">April</string>
     <string name="m_attachment">Attachment</string>
-    <string name="m_august">August</string>
     <string name="m_back_office_on_the_web_appearance">Back office on the web: appearance</string>
     <string name="m_bahasa_indonesia">Bahasa Indonesia</string>
     <string name="m_bank_transfer">Bank transfer</string>
@@ -59,8 +56,6 @@
     <string name="m_cash_refunds">Cash refunds</string>
     <string name="m_cash_sales">Cash sales</string>
     <string name="m_cashier">Cashier</string>
-    <string name="m_cashier_accounts">Cashier accounts</string>
-    <string name="m_cashier_shifts">Cashier shifts</string>
     <string name="m_cashiers">Cashiers</string>
     <string name="m_categories">Categories</string>
     <string name="m_category">Category</string>
@@ -73,7 +68,6 @@
     <string name="m_closed">Closed</string>
     <string name="m_code">Code</string>
     <string name="m_code_128">Code 128</string>
-    <string name="m_code_sent_to_your_email">Code sent to your email.</string>
     <string name="m_cogs">COGS</string>
     <string name="m_color">Color</string>
     <string name="m_color_theme">Color theme</string>
@@ -103,13 +97,11 @@
     <string name="m_deactivation_requested">Deactivation requested</string>
     <string name="m_debit">Debit</string>
     <string name="m_debit_card">Debit card</string>
-    <string name="m_december">December</string>
     <string name="m_default_tax">Default Tax</string>
     <string name="m_default_tax_rate">Default tax rate</string>
     <string name="m_delete">Delete</string>
     <string name="m_delete_1_s_this_cannot_be_undone">Delete %1$s? This cannot be undone.</string>
     <string name="m_deleted">Deleted</string>
-    <string name="m_deleted_data_cannot_be_recovered_download">Deleted data cannot be recovered. Download any reports you need first.</string>
     <string name="m_delivery_note">Delivery note</string>
     <string name="m_describe_your_business">Describe your business</string>
     <string name="m_description">Description</string>
@@ -150,10 +142,8 @@
     <string name="m_export_to_pdf">Export to PDF</string>
     <string name="m_extra_charges_the_cashier_can_add_to_a">Extra charges the cashier can add to a sale (packaging, delivery, etc.).</string>
     <string name="m_fashion">Fashion</string>
-    <string name="m_february">February</string>
     <string name="m_fee">Fee</string>
     <string name="m_fee_module">Fee Module</string>
-    <string name="m_fee_module_2">Fee module</string>
     <string name="m_fees">Fees</string>
     <string name="m_fees_on_sales">Fees on Sales</string>
     <string name="m_female">Female</string>
@@ -183,10 +173,7 @@
     <string name="m_item">Item</string>
     <string name="m_items">Items</string>
     <string name="m_items_you_sell_with_prices_stock_units">Items you sell, with prices, stock, units, variants and wholesale tiers.</string>
-    <string name="m_january">January</string>
     <string name="m_jcb">Jcb</string>
-    <string name="m_july">July</string>
-    <string name="m_june">June</string>
     <string name="m_kilogram_kg">Kilogram (kg)</string>
     <string name="m_label">Label</string>
     <string name="m_label_33x15">Label 33x15</string>
@@ -213,12 +200,10 @@
     <string name="m_male">Male</string>
     <string name="m_management">Management</string>
     <string name="m_managing_needs_the_internet">Managing needs the internet.</string>
-    <string name="m_march">March</string>
     <string name="m_mark_all_as_read">Mark all as read</string>
     <string name="m_mark_as_read">Mark as read</string>
     <string name="m_marked_as_read">Marked as read</string>
     <string name="m_mastercard">Mastercard</string>
-    <string name="m_may">May</string>
     <string name="m_mdr">MDR</string>
     <string name="m_mdr_2" formatted="false">MDR %</string>
     <string name="m_mdr_fee">MDR fee</string>
@@ -232,7 +217,6 @@
     <string name="m_milliliter_ml">Milliliter (ml)</string>
     <string name="m_min">Min.</string>
     <string name="m_min_qty">Min. qty</string>
-    <string name="m_month">Month</string>
     <string name="m_more">More</string>
     <string name="m_more_options">More options</string>
     <string name="m_movement_history">Movement history</string>
@@ -254,12 +238,8 @@
     <string name="m_nothing_found">Nothing found.</string>
     <string name="m_notification">Notification</string>
     <string name="m_notifications">Notifications</string>
-    <string name="m_november">November</string>
     <string name="m_number">Number</string>
-    <string name="m_october">October</string>
-    <string name="m_one_month">One month</string>
     <string name="m_one_row_per_day_open_a_day_to_see_its">One row per day. Open a day to see its receipts.</string>
-    <string name="m_one_year">One year</string>
     <string name="m_ons">Ons</string>
     <string name="m_open">Open</string>
     <string name="m_open_in_an_authenticator_app">Open in an authenticator app</string>
@@ -285,7 +265,6 @@
     <string name="m_payment_methods">Payment Methods</string>
     <string name="m_pending">Pending</string>
     <string name="m_percent" formatted="false">Percent (%)</string>
-    <string name="m_period">Period</string>
     <string name="m_pharmacy_beauty">Pharmacy &amp; beauty</string>
     <string name="m_phone">Phone</string>
     <string name="m_phone_credit_counter">Phone &amp; credit counter</string>
@@ -295,7 +274,6 @@
     <string name="m_physical_store">Physical Store</string>
     <string name="m_piece_pcs">Piece (pcs)</string>
     <string name="m_postal_code">Postal code</string>
-    <string name="m_press_send_code_to_receive_it">Press \"Send code\" to receive it.</string>
     <string name="m_price">Price</string>
     <string name="m_price_already_includes_this_tax">Price already includes this tax</string>
     <string name="m_price_type">Price type</string>
@@ -305,7 +283,6 @@
     <string name="m_print_price">Print price</string>
     <string name="m_product">Product</string>
     <string name="m_product_duplicated">Product duplicated</string>
-    <string name="m_product_images">Product images</string>
     <string name="m_products">Products</string>
     <string name="m_products_2">products</string>
     <string name="m_products_empty_all">Products (empty = all)</string>
@@ -352,8 +329,6 @@
     <string name="m_request_deactivation_of_this_account_your">Request deactivation of this account? Your data stays until support processes the request.</string>
     <string name="m_required">Required</string>
     <string name="m_resend_invitation_email">Resend invitation email</string>
-    <string name="m_reset_data">Reset Data</string>
-    <string name="m_reset_started_you_will_be_notified_when">Reset started. You will be notified when it is done.</string>
     <string name="m_retail_ean_13_where_possible">Retail (EAN-13) where possible</string>
     <string name="m_return">Return</string>
     <string name="m_return_no">Return no.</string>
@@ -371,7 +346,6 @@
     <string name="m_sales_by_product">Sales by Product</string>
     <string name="m_sales_per_hour">Sales per hour</string>
     <string name="m_sales_recorded_by_the_cashier_app_open_a">Sales recorded by the cashier app. Open a sale to see its receipt.</string>
-    <string name="m_sales_reports">Sales &amp; reports</string>
     <string name="m_sales_return">Sales return</string>
     <string name="m_sales_returns">Sales Returns</string>
     <string name="m_sales_transactions">Sales Transactions</string>
@@ -387,9 +361,7 @@
     <string name="m_search_receipt_number">Search receipt number</string>
     <string name="m_search_receipt_number_or_label">Search receipt number or label</string>
     <string name="m_selling_price">Selling price</string>
-    <string name="m_send_code">Send code</string>
     <string name="m_send_the_confirmation_email_again">Send the confirmation email again?</string>
-    <string name="m_september">September</string>
     <string name="m_service">Service</string>
     <string name="m_service_charge">Service charge</string>
     <string name="m_service_charge_2">Service Charge</string>
@@ -477,14 +449,11 @@
     <string name="m_value_of_stock_on_hand_at_cost">Value of stock on hand at cost.</string>
     <string name="m_variant">Variant</string>
     <string name="m_variants">Variants</string>
-    <string name="m_verification_code">Verification code</string>
     <string name="m_visa">Visa</string>
     <string name="m_weight_grams">Weight (grams)</string>
-    <string name="m_what_to_delete">What to delete</string>
     <string name="m_white_ivory">White ivory</string>
     <string name="m_wholesale_tiers">Wholesale tiers</string>
     <string name="m_workshop_car_wash">Workshop &amp; car wash</string>
-    <string name="m_year">Year</string>
     <string name="m_yes">Yes</string>
     <string name="m_your_changes_will_be_lost">Your changes will be lost.</string>
 </resources>

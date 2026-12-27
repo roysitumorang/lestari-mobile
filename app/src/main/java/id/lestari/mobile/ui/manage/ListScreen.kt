@@ -192,6 +192,7 @@ fun RecordRow(resource: Resource, row: JSONObject, modifier: Modifier = Modifier
         Text(title.ifEmpty { "–" }, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isNew) FontWeight.Bold else null, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val line = lineText(resource, row)
         if (line.isNotEmpty()) Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        if (row.has("changes")) changeLines(row).forEach { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
     }
     val amount = resource.columns.find { it.key == resource.amountKey }
     if (amount != null) {

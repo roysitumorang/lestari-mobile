@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -141,7 +142,7 @@ class ManageLiveTest {
         fun variant() = runBlocking { container.manage.get("/products/" + product.getString("id")) }.getJSONArray("variants").getJSONObject(0)
         val before = variant()
         open(Screen(Place.List, "products"))
-        see("Elastic knee support").performScrollTo().performClick()
+        see("Elastic Knee Support").performScrollTo().performClick()
         see("Harga dan stok")
         val stock = before.getInt("stock")
         // the fields of the first variant
@@ -185,7 +186,7 @@ class ManageLiveTest {
                 assertEquals(resource.id, "{}", FormState(resource.fields, record).toJson().toString())
             }
         }
-        SettingsPages.all.values.filter { it !== SettingsPages.RESET_DATA }.forEach { page ->
+        SettingsPages.all.values.forEach { page ->
             val before = manage.get(page.endpoint)
             val after = manage.write("PUT", page.endpoint, FormState(page.fields, before).toJson(isWhole = true))
             page.fields.filter { !it.isReadOnly && before.at(it.key) != null }.forEach { assertEquals(page.id + "." + it.key, before.at(it.key).toString(), manage.get(page.endpoint).at(it.key).toString()) }
@@ -202,5 +203,31 @@ class ManageLiveTest {
         val picture = java.io.ByteArrayOutputStream().also { Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
         val url = manage.upload("/uploads", id.lestari.mobile.data.remote.ApiFile("a.png", "image/png", picture), mapOf("purpose" to "image_url")).getString("url")
         assertEquals(80, manage.picture(url)?.width)
+    }
+
+    @Test
+    @Config(qualifiers = "in-w320dp-h470dp")
+    fun aDeletionSaysWhy() {
+        val name = "Hapus " + System.currentTimeMillis()
+        val id = runBlocking {
+            val id = container.manage.write("POST", "/categories", org.json.JSONObject().put("name", name)).getString("id")
+            container.manage.write("PUT", "/categories/$id", org.json.JSONObject().put("sort_order", 7))
+            id
+        }
+        start()
+        open(Screen(Place.Form, "categories/$id"))
+        loaded("category")
+        compose.onNodeWithContentDescription("Lainnya").performClick()
+        see("Hapus").performClick()
+        compose.onNode(hasText("Hapus") and hasClickAction()).assertIsNotEnabled()
+        compose.onNode(hasSetTextAction() and hasText("Alasan")).performTextInput("Tidak dipakai lagi")
+        show("delete")
+        compose.onNode(hasText("Hapus") and hasClickAction()).performClick()
+        compose.waitUntil(15_000) { runBlocking { container.manage.rows("/categories?per_page=1000").rows.none { it.getString("id") == id } } }
+        open(Screen(Place.List, "owner-activity"))
+        loaded("activity")
+        see("Alasan: Tidak dipakai lagi")
+        see("– → 7")
+        show("activity")
     }
 }
