@@ -7,7 +7,6 @@
     <string name="m_a4">A4</string>
     <string name="m_accounting">Akuntansi</string>
     <string name="m_accounts_for_the_people_who_sell_a">Akun untuk orang yang berjualan. Kasir dapat menjual, menerima retur, serta membuka dan menutup shift, tetapi tidak melihat harga beli, laba, laporan, atau pengaturan.</string>
-    <string name="m_action">Aksi</string>
     <string name="m_active">Aktif</string>
     <string name="m_activity_log">Log aktivitas</string>
     <string name="m_add">Tambah</string>
@@ -32,9 +31,7 @@
     <string name="m_apply_counted_quantities_to_stock">Terapkan jumlah hasil hitung ke stok?</string>
     <string name="m_approve_apply">Setujui &amp; terapkan</string>
     <string name="m_approved">Disetujui</string>
-    <string name="m_april">April</string>
     <string name="m_attachment">Lampiran</string>
-    <string name="m_august">Agustus</string>
     <string name="m_back_office_on_the_web_appearance">Tampilan back office web</string>
     <string name="m_bahasa_indonesia">Bahasa Indonesia</string>
     <string name="m_bank_transfer">Transfer bank</string>
@@ -59,8 +56,6 @@
     <string name="m_cash_refunds">Refund tunai</string>
     <string name="m_cash_sales">Penjualan tunai</string>
     <string name="m_cashier">Kasir</string>
-    <string name="m_cashier_accounts">Akun kasir</string>
-    <string name="m_cashier_shifts">Shift kasir</string>
     <string name="m_cashiers">Kasir</string>
     <string name="m_categories">Kategori</string>
     <string name="m_category">Kategori</string>
@@ -73,7 +68,6 @@
     <string name="m_closed">Ditutup</string>
     <string name="m_code">Kode</string>
     <string name="m_code_128">Code 128</string>
-    <string name="m_code_sent_to_your_email">Kode dikirim ke email Anda.</string>
     <string name="m_cogs">HPP</string>
     <string name="m_color">Warna</string>
     <string name="m_color_theme">Tema warna</string>
@@ -103,13 +97,11 @@
     <string name="m_deactivation_requested">Permintaan penonaktifan dikirim</string>
     <string name="m_debit">Debit</string>
     <string name="m_debit_card">Kartu debit</string>
-    <string name="m_december">Desember</string>
     <string name="m_default_tax">Pajak Default</string>
     <string name="m_default_tax_rate">Tarif pajak default</string>
     <string name="m_delete">Hapus</string>
     <string name="m_delete_1_s_this_cannot_be_undone">Hapus %1$s? Ini tidak bisa dibatalkan.</string>
     <string name="m_deleted">Terhapus</string>
-    <string name="m_deleted_data_cannot_be_recovered_download">Data yang dihapus tidak bisa dikembalikan. Unduh dulu laporan yang Anda perlukan.</string>
     <string name="m_delivery_note">Surat jalan</string>
     <string name="m_describe_your_business">Jelaskan usaha Anda</string>
     <string name="m_description">Deskripsi</string>
@@ -150,10 +142,8 @@
     <string name="m_export_to_pdf">Ekspor ke PDF</string>
     <string name="m_extra_charges_the_cashier_can_add_to_a">Biaya tambahan yang dapat ditambahkan kasir pada penjualan (kemasan, ongkir, dll.).</string>
     <string name="m_fashion">Fashion</string>
-    <string name="m_february">Februari</string>
     <string name="m_fee">Biaya</string>
     <string name="m_fee_module">Modul Biaya</string>
-    <string name="m_fee_module_2">Modul biaya</string>
     <string name="m_fees">Biaya</string>
     <string name="m_fees_on_sales">Biaya Penjualan</string>
     <string name="m_female">Perempuan</string>
@@ -183,10 +173,7 @@
     <string name="m_item">Item</string>
     <string name="m_items">Item</string>
     <string name="m_items_you_sell_with_prices_stock_units">Barang yang Anda jual, lengkap dengan harga, stok, satuan, varian, dan harga grosir.</string>
-    <string name="m_january">Januari</string>
     <string name="m_jcb">JCB</string>
-    <string name="m_july">Juli</string>
-    <string name="m_june">Juni</string>
     <string name="m_kilogram_kg">Kilogram (kg)</string>
     <string name="m_label">Label</string>
     <string name="m_label_33x15">Label 33x15</string>
@@ -213,12 +200,10 @@
     <string name="m_male">Laki-laki</string>
     <string name="m_management">Manajemen</string>
     <string name="m_managing_needs_the_internet">Mengelola toko perlu internet.</string>
-    <string name="m_march">Maret</string>
     <string name="m_mark_all_as_read">Tandai semua sudah dibaca</string>
     <string name="m_mark_as_read">Tandai sudah dibaca</string>
     <string name="m_marked_as_read">Ditandai sudah dibaca</string>
     <string name="m_mastercard">Mastercard</string>
-    <string name="m_may">Mei</string>
     <string name="m_mdr">MDR</string>
     <string name="m_mdr_2" formatted="false">MDR %</string>
     <string name="m_mdr_fee">Biaya MDR</string>
@@ -232,7 +217,6 @@
     <string name="m_milliliter_ml">Mililiter (ml)</string>
     <string name="m_min">Min.</string>
     <string name="m_min_qty">Jml. min.</string>
-    <string name="m_month">Bulan</string>
     <string name="m_more">Lainnya</string>
     <string name="m_more_options">Opsi lain</string>
     <string name="m_movement_history">Riwayat pergerakan</string>
@@ -254,12 +238,8 @@
     <string name="m_nothing_found">Tidak ada data.</string>
     <string name="m_notification">Notifikasi</string>
     <string name="m_notifications">Notifikasi</string>
-    <string name="m_november">November</string>
     <string name="m_number">Nomor</string>
-    <string name="m_october">Oktober</string>
-    <string name="m_one_month">Satu bulan</string>
     <string name="m_one_row_per_day_open_a_day_to_see_its">Satu baris per hari. Buka sebuah hari untuk melihat struknya.</string>
-    <string name="m_one_year">Satu tahun</string>
     <string name="m_ons">Ons</string>
     <string name="m_open">Buka</string>
     <string name="m_open_in_an_authenticator_app">Buka di aplikasi autentikator</string>
@@ -285,7 +265,6 @@
     <string name="m_payment_methods">Metode Pembayaran</string>
     <string name="m_pending">Menunggu</string>
     <string name="m_percent" formatted="false">Persen (%)</string>
-    <string name="m_period">Periode</string>
     <string name="m_pharmacy_beauty">Apotek &amp; kecantikan</string>
     <string name="m_phone">Telepon</string>
     <string name="m_phone_credit_counter">Konter HP &amp; pulsa</string>
@@ -295,7 +274,6 @@
     <string name="m_physical_store">Toko Fisik</string>
     <string name="m_piece_pcs">Pcs</string>
     <string name="m_postal_code">Kode pos</string>
-    <string name="m_press_send_code_to_receive_it">Tekan \"Kirim kode\" untuk menerimanya.</string>
     <string name="m_price">Harga</string>
     <string name="m_price_already_includes_this_tax">Harga sudah termasuk pajak ini</string>
     <string name="m_price_type">Jenis harga</string>
@@ -305,7 +283,6 @@
     <string name="m_print_price">Cetak harga</string>
     <string name="m_product">Produk</string>
     <string name="m_product_duplicated">Produk diduplikasi</string>
-    <string name="m_product_images">Gambar produk</string>
     <string name="m_products">Produk</string>
     <string name="m_products_2">produk</string>
     <string name="m_products_empty_all">Produk (kosong = semua)</string>
@@ -352,8 +329,6 @@
     <string name="m_request_deactivation_of_this_account_your">Ajukan penonaktifan akun ini? Data Anda tetap tersimpan sampai tim dukungan memproses permintaan.</string>
     <string name="m_required">Wajib diisi</string>
     <string name="m_resend_invitation_email">Kirim ulang email undangan</string>
-    <string name="m_reset_data">Reset Data</string>
-    <string name="m_reset_started_you_will_be_notified_when">Reset dimulai. Anda akan diberi tahu setelah selesai.</string>
     <string name="m_retail_ean_13_where_possible">Ritel (EAN-13) bila bisa</string>
     <string name="m_return">Retur</string>
     <string name="m_return_no">No. retur</string>
@@ -371,7 +346,6 @@
     <string name="m_sales_by_product">Penjualan per Produk</string>
     <string name="m_sales_per_hour">Penjualan per jam</string>
     <string name="m_sales_recorded_by_the_cashier_app_open_a">Penjualan yang dicatat aplikasi kasir. Buka penjualan untuk melihat struknya.</string>
-    <string name="m_sales_reports">Penjualan &amp; laporan</string>
     <string name="m_sales_return">Retur penjualan</string>
     <string name="m_sales_returns">Retur Penjualan</string>
     <string name="m_sales_transactions">Transaksi Penjualan</string>
@@ -387,9 +361,7 @@
     <string name="m_search_receipt_number">Cari nomor struk</string>
     <string name="m_search_receipt_number_or_label">Cari nomor struk atau label</string>
     <string name="m_selling_price">Harga jual</string>
-    <string name="m_send_code">Kirim kode</string>
     <string name="m_send_the_confirmation_email_again">Kirim ulang email konfirmasi?</string>
-    <string name="m_september">September</string>
     <string name="m_service">Layanan</string>
     <string name="m_service_charge">Biaya layanan</string>
     <string name="m_service_charge_2">Biaya Layanan</string>
@@ -477,14 +449,11 @@
     <string name="m_value_of_stock_on_hand_at_cost">Nilai stok yang ada berdasarkan harga modal.</string>
     <string name="m_variant">Varian</string>
     <string name="m_variants">Varian</string>
-    <string name="m_verification_code">Kode verifikasi</string>
     <string name="m_visa">Visa</string>
     <string name="m_weight_grams">Berat (gram)</string>
-    <string name="m_what_to_delete">Yang akan dihapus</string>
     <string name="m_white_ivory">Putih gading</string>
     <string name="m_wholesale_tiers">Harga grosir</string>
     <string name="m_workshop_car_wash">Bengkel &amp; cuci mobil</string>
-    <string name="m_year">Tahun</string>
     <string name="m_yes">Ya</string>
     <string name="m_your_changes_will_be_lost">Perubahan Anda akan hilang.</string>
 </resources>

@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -132,6 +133,24 @@ fun ConfirmAction(title: String, text: String, word: String?, onDismiss: () -> U
             }
         },
         confirmButton = { TextButton(onConfirm, enabled = word == null || typed.trim() == word) { Text(title) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Asks why something is deleted: the reason stays with it in the activity log. */
+@Composable
+fun DeleteDialog(name: String, onDismiss: () -> Unit, onDelete: (reason: String) -> Unit) {
+    var reason by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismiss,
+        title = { Text(stringResource(R.string.m_delete)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.m_delete_1_s_this_cannot_be_undone, name))
+                OutlinedTextField(reason, { reason = it.take(200) }, label = { Text(stringResource(R.string.m_reason)) }, singleLine = true)
+            }
+        },
+        confirmButton = { TextButton({ onDelete(reason.trim()) }, enabled = reason.isNotBlank()) { Text(stringResource(R.string.m_delete), color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

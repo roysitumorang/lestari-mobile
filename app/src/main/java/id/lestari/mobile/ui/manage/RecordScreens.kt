@@ -128,10 +128,10 @@ fun DetailRoute(navigator: Navigator, screen: Screen) {
     }
     runner.Dialogs()
     if (isDeleting && record != null) {
-        ConfirmAction(stringResource(R.string.m_delete), stringResource(R.string.m_delete_1_s_this_cannot_be_undone, record.at(resource.titleKey)?.toString().orEmpty()), null, { isDeleting = false }) {
+        DeleteDialog(record.at(resource.titleKey)?.toString().orEmpty(), { isDeleting = false }) { reason ->
             isDeleting = false
             messenger.attempt {
-                container.manage.write("DELETE", path)
+                container.manage.write("DELETE", path, JSONObject().put("deletion_reason", reason))
                 navigator.close(screen)
                 messenger.say(R.string.m_deleted)
             }
@@ -193,10 +193,10 @@ fun FormRoute(navigator: Navigator, screen: Screen) {
     }
     runner.Dialogs()
     if (isDeleting && record != null) {
-        ConfirmAction(stringResource(R.string.m_delete), stringResource(R.string.m_delete_1_s_this_cannot_be_undone, record.at(resource.titleKey)?.toString().orEmpty()), null, { isDeleting = false }) {
+        DeleteDialog(record.at(resource.titleKey)?.toString().orEmpty(), { isDeleting = false }) { reason ->
             isDeleting = false
             messenger.attempt {
-                container.manage.write("DELETE", path)
+                container.manage.write("DELETE", path, JSONObject().put("deletion_reason", reason))
                 navigator.close(screen)
                 messenger.say(R.string.m_deleted)
             }
@@ -219,15 +219,13 @@ private fun RecordMenu(actions: List<Action>, canDelete: Boolean, onAction: (Act
 fun SettingsFormRoute(navigator: Navigator, screen: Screen) {
     val page = SettingsPages.all.getValue(screen.id)
     val container = LocalContainer.current
-    val isReset = page === SettingsPages.RESET_DATA
-    val model = viewModel(key = "settings-" + screen.key) { FormModel(container.manage, page.fields, page.endpoint.takeIf { !isReset }) }
+    val model = viewModel(key = "settings-" + screen.key) { FormModel(container.manage, page.fields, page.endpoint) }
     val runner = rememberActionRunner(navigator)
-    var toConfirm by remember { mutableStateOf(false) }
     val messenger = rememberMessenger()
     val save: suspend (FormState) -> Unit = { form ->
-        container.manage.write(if (isReset) "POST" else "PUT", page.endpoint, form.toJson(isWhole = true))
+        container.manage.write("PUT", page.endpoint, form.toJson(isWhole = true))
         navigator.close(screen)
-        messenger.say(if (isReset) R.string.m_reset_started_you_will_be_notified_when else R.string.m_saved)
+        messenger.say(R.string.m_saved)
     }
     FormPage(
         stringResource(page.title), model, navigator, screen, extra = {
@@ -235,17 +233,8 @@ fun SettingsFormRoute(navigator: Navigator, screen: Screen) {
                 OutlinedButton({ runner.start(action, null) }, Modifier.fillMaxWidth()) { Text(stringResource(action.label), color = if (action.isDangerous) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) }
             }
         },
-        saveLabel = if (isReset) R.string.m_reset_data else R.string.m_save,
-    ) { form -> if (isReset) toConfirm = true else save(form) }
+    ) { form -> save(form) }
     runner.Dialogs()
-    val form = model.form
-    if (toConfirm && form != null) {
-        ConfirmAction(stringResource(R.string.m_reset_data), stringResource(R.string.m_deleted_data_cannot_be_recovered_download), "RESET", { toConfirm = false }) {
-            toConfirm = false
-            model.isSaving = true
-            messenger.attempt({ model.isSaving = false }) { showErrors(form) { save(form) } }
-        }
-    }
 }
 
 /** Puts what the server refused under its fields. */

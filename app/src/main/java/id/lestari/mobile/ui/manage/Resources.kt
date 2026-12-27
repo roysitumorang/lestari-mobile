@@ -202,17 +202,17 @@ object Resources {
     val SALES = Resource(
         id = "sales", title = R.string.m_sales, singular = R.string.m_sale, endpoint = "/sales",
         help = R.string.m_sales_recorded_by_the_cashier_app_open_a,
-        titleKey = "receipt_number", amountKey = "grand_total", lineKeys = listOf("created_at", "cashier_name", "payment_method"),
+        titleKey = "receipt_number", amountKey = "grand_total", lineKeys = listOf("sold_at", "cashier_name", "payment_method"),
         can = setOf(Can.READ, Can.DELETE, Can.EXPORT),
         searchHint = R.string.m_search_receipt_number_or_label,
-        sort = "sort=created_at&order=desc",
+        sort = "sort=sold_at&order=desc",
         period = Period.ALL,
         filters = listOf(
             Field("payment_method", R.string.m_payment_method, Kind.SELECT, choices = listOf(Choice("cash", R.string.m_cash), Choice("debit", R.string.m_debit_card), Choice("credit_card", R.string.m_credit_card), Choice("qris", text = "QRIS"), Choice("e_wallet", R.string.m_e_wallet), Choice("bank_transfer", R.string.m_bank_transfer), Choice("other", R.string.m_other))),
             Field("cashier_id", R.string.m_cashier, Kind.SELECT, lookup = Lookups.staff),
         ),
         columns = listOf(
-            Field("created_at", R.string.m_date, Kind.DATE_TIME),
+            Field("sold_at", R.string.m_date, Kind.DATE_TIME),
             Field("receipt_number", R.string.m_receipt),
             Field("cashier_name", R.string.m_cashier),
             Field("payment_method", R.string.m_method, Kind.CODE),
@@ -220,7 +220,7 @@ object Resources {
         ),
         details = listOf(
             Field("receipt_number", R.string.m_receipt_number),
-            Field("created_at", R.string.m_date, Kind.DATE_TIME),
+            Field("sold_at", R.string.m_date, Kind.DATE_TIME),
             Field("cashier_name", R.string.m_cashier),
             Field("payment_method", R.string.m_payment_method, Kind.CODE),
             Field("items", R.string.m_items, Kind.ITEMS, fields = listOf(
@@ -252,13 +252,13 @@ object Resources {
 
     val SALES_RETURNS = Resource(
         id = "sales-returns", title = R.string.m_sales_returns, singular = R.string.m_sales_return, endpoint = "/sales-returns",
-        titleKey = "return_number", amountKey = "refund_amount", lineKeys = listOf("created_at", "receipt_number"),
+        titleKey = "return_number", amountKey = "refund_amount", lineKeys = listOf("returned_at", "receipt_number"),
         can = setOf(Can.READ, Can.EXPORT),
         searchHint = R.string.m_search_receipt_number,
-        sort = "sort=created_at&order=desc",
+        sort = "sort=returned_at&order=desc",
         period = Period.ALL,
         columns = listOf(
-            Field("created_at", R.string.m_date, Kind.DATE_TIME),
+            Field("returned_at", R.string.m_date, Kind.DATE_TIME),
             Field("return_number", R.string.m_return_no),
             Field("receipt_number", R.string.m_original_receipt),
             Field("item_count", R.string.m_items, Kind.NUMBER),
@@ -268,7 +268,7 @@ object Resources {
         details = listOf(
             Field("return_number", R.string.m_return_number),
             Field("receipt_number", R.string.m_original_receipt),
-            Field("created_at", R.string.m_date, Kind.DATE_TIME),
+            Field("returned_at", R.string.m_date, Kind.DATE_TIME),
             Field("refund_method", R.string.m_refund_method, Kind.CODE),
             Field("refund_amount", R.string.m_refund, Kind.MONEY),
             Field("reason", R.string.m_reason),
@@ -421,7 +421,7 @@ object Resources {
 
     val REPORT_SALES_TRANSACTIONS = Resource(
         id = "report-sales-transactions", title = R.string.m_sales_transactions, endpoint = "/reports/sales-transactions",
-        titleKey = "receipt_number", amountKey = "grand_total", lineKeys = listOf("created_at", "cashier_name", "payment_method"),
+        titleKey = "receipt_number", amountKey = "grand_total", lineKeys = listOf("sold_at", "cashier_name", "payment_method"),
         can = setOf(Can.EXPORT),
         searchHint = R.string.m_search_receipt_number,
         period = Period.TODAY,
@@ -435,7 +435,7 @@ object Resources {
             Field("profit", R.string.m_profit, Kind.MONEY),
         ),
         columns = listOf(
-            Field("created_at", R.string.m_date, Kind.DATE_TIME),
+            Field("sold_at", R.string.m_date, Kind.DATE_TIME),
             Field("receipt_number", R.string.m_receipt),
             Field("cashier_name", R.string.m_cashier),
             Field("payment_method", R.string.m_method, Kind.CODE),
@@ -448,7 +448,7 @@ object Resources {
         ),
         details = listOf(
             Field("receipt_number", R.string.m_receipt_number),
-            Field("created_at", R.string.m_date, Kind.DATE_TIME),
+            Field("sold_at", R.string.m_date, Kind.DATE_TIME),
             Field("cashier_name", R.string.m_cashier),
             Field("payment_method", R.string.m_payment_method, Kind.CODE),
             Field("items", R.string.m_items, Kind.ITEMS, fields = listOf(
@@ -570,7 +570,7 @@ object Resources {
             Field("difference", R.string.m_difference, Kind.MONEY),
             Field("difference_reason", R.string.m_reason),
             Field("expenses", R.string.m_expenses, Kind.ITEMS, fields = listOf(
-                Field("created_at", R.string.m_time, Kind.DATE_TIME),
+                Field("spent_at", R.string.m_time, Kind.DATE_TIME),
                 Field("description", R.string.m_description),
                 Field("amount", R.string.m_amount, Kind.MONEY),
             )),
@@ -615,7 +615,7 @@ object Resources {
 
     val REPORT_FEES_SALES = Resource(
         id = "report-fees-sales", title = R.string.m_fees_on_sales, endpoint = "/reports/fees/sales",
-        titleKey = "receipt_number", amountKey = "amount", lineKeys = listOf("created_at", "fee_name"),
+        titleKey = "receipt_number", amountKey = "amount", lineKeys = listOf("sold_at", "fee_name"),
         can = setOf(Can.EXPORT),
         searchHint = R.string.m_search_receipt,
         period = Period.TODAY,
@@ -628,7 +628,7 @@ object Resources {
             Field("transaction_count", R.string.m_transactions, Kind.NUMBER),
         ),
         columns = listOf(
-            Field("created_at", R.string.m_date, Kind.DATE_TIME),
+            Field("sold_at", R.string.m_date, Kind.DATE_TIME),
             Field("receipt_number", R.string.m_receipt),
             Field("cashier_name", R.string.m_cashier),
             Field("fee_name", R.string.m_fee),
@@ -807,7 +807,6 @@ object Resources {
         columns = listOf(
             Field("description", R.string.m_detail),
             Field("created_at", R.string.m_time, Kind.DATE_TIME),
-            Field("action", R.string.m_action, Kind.CODE),
             Field("ip_address", R.string.m_ip),
         ),
     )
@@ -819,7 +818,6 @@ object Resources {
         columns = listOf(
             Field("description", R.string.m_detail),
             Field("created_at", R.string.m_time, Kind.DATE_TIME),
-            Field("action", R.string.m_action, Kind.CODE),
             Field("ip_address", R.string.m_ip),
         ),
     )

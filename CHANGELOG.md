@@ -16,15 +16,17 @@ A new app, written in Kotlin with Jetpack Compose: a cash register that works of
 - **Bluetooth receipt printing** on 58 or 80 mm paper, by hand or after every sale; receipts can also be shared as text
 - Returns with a cash refund
 - **The owner manages the shop on the phone:** products with photos and variants, stock, stock opname, cash in and out, discounts, taxes, fees, cashiers, all reports and all settings. This needs the internet
+- **Deleting asks for a reason**, and the activity log shows it, and the old and new values of every change
 
 ### Changed
 
 - The backend's address is set in `config.properties` when the app is built, no longer typed on the sign-in screen
-- **It needs the `lestari-backend` version with `/sync`.** It does not work with 1.0.0
+- **It needs the `lestari-backend` version released with it**, with `/sync` and the activity log. It does not work with 1.0.0
 - The release APK is shrunk with R8 and its code is compressed
 
 ### Removed
 
+- Reset Data: too dangerous for a shop that is open
 - Branch screens: they stay in the web client
 - What the backend no longer has, such as customers, suppliers, purchases, promotions, billing and online selling
 

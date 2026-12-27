@@ -111,19 +111,5 @@ object SettingsPages {
         ),
     )
 
-    val RESET_DATA = SettingsPage(
-        id = "reset-data", title = R.string.m_reset_data, endpoint = "/settings/reset-data",
-        fields = listOf(
-            Field("data_types", R.string.m_what_to_delete, Kind.MULTI_SELECT, choices = listOf(Choice("products", R.string.m_products), Choice("images", R.string.m_product_images), Choice("sales", R.string.m_sales_reports), Choice("shifts", R.string.m_cashier_shifts), Choice("staff", R.string.m_cashier_accounts), Choice("categories", R.string.m_categories), Choice("discounts", R.string.m_discounts), Choice("taxes", R.string.m_taxes), Choice("fees", R.string.m_fee_module_2)), isRequired = true),
-            Field("scope", R.string.m_period, Kind.SELECT, choices = listOf(Choice("all", R.string.m_all_time), Choice("year", R.string.m_one_year), Choice("month", R.string.m_one_month)), isRequired = true, default = "all"),
-            Field("year", R.string.m_year, Kind.PLAIN_NUMBER, showIf = "scope" to setOf("year", "month")),
-            Field("month", R.string.m_month, Kind.SELECT, choices = listOf(Choice(1, R.string.m_january), Choice(2, R.string.m_february), Choice(3, R.string.m_march), Choice(4, R.string.m_april), Choice(5, R.string.m_may), Choice(6, R.string.m_june), Choice(7, R.string.m_july), Choice(8, R.string.m_august), Choice(9, R.string.m_september), Choice(10, R.string.m_october), Choice(11, R.string.m_november), Choice(12, R.string.m_december)), showIf = "scope" to setOf("month")),
-            Field("otp", R.string.m_verification_code, isRequired = true, help = R.string.m_press_send_code_to_receive_it),
-        ),
-        actions = listOf(
-            Action("send_code", R.string.m_send_code, path = "/settings/reset-data/otp", success = R.string.m_code_sent_to_your_email),
-        ),
-    )
-
-    val all: Map<String, SettingsPage> = listOf(STORE, RECEIPT, DEFAULT_TAX, SERVICE_CHARGE, ROUNDING, PROFILE, DISPLAY, RESET_DATA).associateBy(SettingsPage::id)
+    val all: Map<String, SettingsPage> = listOf(STORE, RECEIPT, DEFAULT_TAX, SERVICE_CHARGE, ROUNDING, PROFILE, DISPLAY).associateBy(SettingsPage::id)
 }

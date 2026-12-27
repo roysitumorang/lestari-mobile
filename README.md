@@ -30,7 +30,7 @@ For the owner, online only:
   discounts, taxes and fees. Goods bought are typed over the stock, with their cost and price.
 - **Reports:** the day at a glance, profit and loss, cash flow, sales by day, product and category, inventory, shifts, taxes and
   fees; every list can be exported to Excel or PDF in *Downloads*.
-- **Settings:** the store, cashiers, payment methods, cash drawers, receipt, two-step verification and data reset.
+- **Settings:** the store, cashiers, payment methods, cash drawers, receipt, two-step verification, and an activity log of every change. Deleting asks for a reason.
 
 What the owner saves is downloaded to that phone at once; other phones get it with their next sync.
 

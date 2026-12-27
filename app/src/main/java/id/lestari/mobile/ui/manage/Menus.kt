@@ -76,7 +76,6 @@ fun ShopSettingsMenu(navigator: Navigator) = Column {
     Settings(LestariIcons.Percent, SettingsPages.SERVICE_CHARGE)
     Settings(LestariIcons.Percent, SettingsPages.ROUNDING)
     Settings(Icons.Default.Info, SettingsPages.DISPLAY)
-    Settings(Icons.Default.Delete, SettingsPages.RESET_DATA)
 }
 
 @Composable
