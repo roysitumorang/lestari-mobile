@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -106,8 +105,7 @@ fun LoginScreen(state: LoginState, savedEmail: String, onSignIn: (email: String,
             Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
             Column(Modifier.form(), Arrangement.spacedBy(12.dp)) {
-                Icon(painterResource(R.drawable.logo), null, Modifier.align(Alignment.CenterHorizontally).size(88.dp), tint = MaterialTheme.colorScheme.primary)
-                Icon(painterResource(R.drawable.name), stringResource(R.string.shop_name), Modifier.align(Alignment.CenterHorizontally), tint = MaterialTheme.colorScheme.primary)
+                Icon(painterResource(R.drawable.logo), stringResource(R.string.shop_name), Modifier.align(Alignment.CenterHorizontally), tint = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.login_intro), Modifier.fillMaxWidth().padding(bottom = 12.dp), textAlign = TextAlign.Center)
                 PillField(
                     email, { email = it }, stringResource(R.string.login_email),
