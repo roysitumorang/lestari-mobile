@@ -69,7 +69,7 @@ fun AreaChart(values: List<Double>, modifier: Modifier = Modifier) {
     }
 }
 
-private val SLICES = listOf(Color(0xFF0B7A5B), Color(0xFFE3A21A), Color(0xFF2F6DB5), Color(0xFFC4506A), Color(0xFF7A5BB0), Color(0xFF8A9690))
+private val SLICES = listOf(Color(0xFF007A3A), Color(0xFFE3A21A), Color(0xFF2F6DB5), Color(0xFFC4506A), Color(0xFF7A5BB0), Color(0xFF8A9690))
 
 /** Shares of a whole; what comes after the fifth is taken together. */
 @OptIn(ExperimentalLayoutApi::class)
