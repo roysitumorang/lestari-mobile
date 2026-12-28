@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -26,10 +27,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -104,10 +105,7 @@ fun LoginScreen(state: LoginState, savedEmail: String, onSignIn: (email: String,
             Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
             Column(Modifier.form(), Arrangement.spacedBy(12.dp)) {
-                Text(
-                    stringResource(R.string.app_name), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Icon(painterResource(R.drawable.logo), stringResource(R.string.shop_name), Modifier.align(Alignment.CenterHorizontally), tint = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.login_intro), Modifier.fillMaxWidth().padding(bottom = 12.dp), textAlign = TextAlign.Center)
                 PillField(
                     email, { email = it }, stringResource(R.string.login_email),

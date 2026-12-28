@@ -20,6 +20,8 @@ A new app, written in Kotlin with Jetpack Compose: a cash register that works of
 
 ### Changed
 
+- A new logo, a cross with a snake around a staff, on the app icon and the sign-in screen, there with the name
+- Buttons, menus and charts use the logo's green
 - The backend's address is set in `config.properties` when the app is built, no longer typed on the sign-in screen
 - **It needs the `lestari-backend` version released with it**, with `/sync` and the activity log. It does not work with 1.0.0
 - The release APK is shrunk with R8 and its code is compressed

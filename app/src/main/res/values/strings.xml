@@ -4,6 +4,7 @@
     <string name="all">All</string>
     <string name="amount">Amount</string>
     <string name="app_name" translatable="false">Lestari</string>
+    <string name="shop_name" translatable="false">Apotek Lestari</string>
     <string name="back">Back</string>
     <string name="barcode">Barcode</string>
     <string name="branch">Branch</string>
