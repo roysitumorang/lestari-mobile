@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import id.lestari.mobile.data.model.Account
+import id.lestari.mobile.data.model.CashDrawer
 import id.lestari.mobile.di.AppContainer
 import id.lestari.mobile.ui.LestariContent
 import id.lestari.mobile.ui.sales.receiptText
@@ -97,6 +99,21 @@ class ScreensTest {
     private fun count(value: String, times: String) = compose.onNodeWithContentDescription(value).performScrollTo().performTextInput(times)
 
     @Test
+    fun sortedListStartsAtItsTop() {
+        val products = (1..60).joinToString(",", "[", "]") { StoreTest.product("p$it", "Obat %02d".format(it), """"sku":"P$it","stock":${100 - it}""") }
+        container.syncStore.saveDownload(StoreTest.download(products = products), "branch", Instant.now())
+        container.shifts.start(CashDrawer("d", "Main"), emptyMap(), Instant.now())
+        compose.setContent { LestariTheme(false) { LestariContent(container) } }
+        see("Obat 01")
+        compose.onNodeWithContentDescription("Urutkan").performClick()
+        tap("Stok")
+        see("Obat 60").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Urutkan").performClick()
+        tap("Nama")
+        see("Obat 01").assertIsDisplayed()
+    }
+
+    @Test
     fun aCashiersDay() {
         compose.setContent { LestariTheme(false) { LestariContent(container) } }
         see("Buka shift sebelum berjualan")
@@ -117,6 +134,12 @@ class ScreensTest {
         see("Kopi susu gula aren").performClick()
         see("LANJUT")
         show("sell")
+        for (order in listOf("Harga", "Stok", "Nama")) {
+            compose.onNodeWithContentDescription("Urutkan").performClick()
+            tap(order)
+            compose.waitForIdle()
+            see("Kopi susu gula aren")
+        }
         // a scanner that works as a keyboard: the code of a variant
         compose.onNode(hasSetTextAction()).performTextInput("2000000000022")
         compose.onNode(hasSetTextAction()).performImeAction()
