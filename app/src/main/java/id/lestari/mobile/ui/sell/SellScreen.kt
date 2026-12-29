@@ -25,6 +25,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,7 +57,7 @@ import id.lestari.mobile.ui.common.query
 import id.lestari.mobile.ui.common.scanBarcode
 import kotlinx.coroutines.launch
 
-data class Catalog(val hasShift: Boolean, val total: Int, val categories: List<Category>, val products: List<Pair<Product, Int?>>)
+data class Catalog(val hasShift: Boolean, val total: Int, val categories: List<Category>, val products: List<Pair<Product, Int?>>, val sort: ProductSort = ProductSort.NAME)
 
 @Composable
 fun SellRoute(navigator: Navigator, viewModel: SellViewModel) {
@@ -68,7 +69,7 @@ fun SellRoute(navigator: Navigator, viewModel: SellViewModel) {
     val cart by viewModel.cart.collectAsStateWithLifecycle()
     val catalog by query(text, category, sort) {
         val found = products.find(text, category, sort = sort).filter { it.isAvailable }
-        Catalog(shifts.open() != null, products.count(), meta.settings().categories, found.map { it to if (it.hasVariants) products.variantsOf(it.id).size else null })
+        Catalog(shifts.open() != null, products.count(), meta.settings().categories, found.map { it to if (it.hasVariants) products.variantsOf(it.id).size else null }, sort)
     }
     val variants by query(parent?.id) { parent?.let { products.variantsOf(it.id).filter(Product::isAvailable) }.orEmpty() }
     val say = rememberSay()
@@ -156,9 +157,12 @@ fun SellScreen(
                 SearchBox(text, onText, onEnter, onScan, Modifier.padding(horizontal = 16.dp).focusRequester(remember { FocusRequester() }))
                 CategoryChips(catalog.categories, category, onCategory)
                 if (catalog.products.isEmpty()) EmptyState(stringResource(R.string.products_not_found))
-                LazyColumn(Modifier.fillMaxSize()) {
-                    items(catalog.products, { it.first.id }) { (product, variantCount) ->
-                        ProductRow(product, variantCount, cart.quantityOf(product), Modifier.clickable { onAdd(product) })
+                // another order starts at its top; the list would follow the product that was on top before
+                key(catalog.sort) {
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(catalog.products, { it.first.id }) { (product, variantCount) ->
+                            ProductRow(product, variantCount, cart.quantityOf(product), Modifier.clickable { onAdd(product) })
+                        }
                     }
                 }
             }

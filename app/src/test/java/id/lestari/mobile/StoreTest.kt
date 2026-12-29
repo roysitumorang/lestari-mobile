@@ -2,6 +2,7 @@ package id.lestari.mobile
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import id.lestari.mobile.data.local.ProductSort
 import id.lestari.mobile.data.local.ProductStore
 import id.lestari.mobile.data.model.CashDrawer
 import id.lestari.mobile.data.model.Product
@@ -50,6 +51,27 @@ class StoreTest {
         assertEquals(emptyList<String>(), names("- *"))
         assertEquals(listOf("Teh é"), names("", "drinks"))
         assertNull(ProductStore.matchOf(" .,"))
+    }
+
+    @Test
+    fun sorts() {
+        app.syncStore.saveDownload(
+            download(
+                full = false,
+                products = """[
+                    ${product("a", "Amoxicillin", """"selling_price":9000,"discount_type":"amount","discount_value":1,"track_stock":true,"stock":7""")}
+                    , ${product("b", "Betadine", """"selling_price":30000,"track_stock":true,"stock":2""")}
+                    , ${product("c", "Cek gula darah", """"selling_price":20000,"track_stock":false""")}
+                    , ${product("d", "Decolgen", """"selling_price":3000,"track_stock":true,"stock":100""")}]""",
+                deleted = """["1", "2"]""",
+            ),
+            "branch", noon,
+        )
+        fun sorted(sort: ProductSort) = app.products.find(sort = sort).map { it.name.take(1) }.joinToString("")
+        assertEquals("ABCDK", sorted(ProductSort.NAME))
+        assertEquals("DACBK", sorted(ProductSort.PRICE)) // the shirts: 50000, the price of the cheapest variant
+        assertEquals("BAKDC", sorted(ProductSort.STOCK)) // the shirts: 20, of all variants; without stock at the end
+        ProductSort.entries.forEach { assertEquals("Betadine", app.products.find("beta", sort = it).single().name) }
     }
 
     @Test

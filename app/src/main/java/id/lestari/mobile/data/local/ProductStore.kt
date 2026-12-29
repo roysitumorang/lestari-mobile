@@ -7,8 +7,8 @@ import id.lestari.mobile.data.model.WholesalePrice
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The order of a product list. */
-enum class ProductSort(internal val order: String) { NAME(""), PRICE("14, "), STOCK("20, ") }
+/** The order of a product list, by the columns of its query. Products whose stock isn't tracked come last by stock. */
+enum class ProductSort(internal val order: String) { NAME(""), PRICE("selling_price, "), STOCK("track_stock DESC, stock, ") }
 
 /** The products of the branch, as of the last download and minus what was sold since. */
 class ProductStore(private val database: Database) {
